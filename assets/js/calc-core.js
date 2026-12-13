@@ -160,7 +160,7 @@
     var base = rm <= C.NASPI.soglia ? rm * 0.75 : C.NASPI.soglia * 0.75 + (rm - C.NASPI.soglia) * 0.25;
     base = Math.min(base, C.NASPI.massimo);
     var durataSett = Math.min(104, Math.floor(sett / 2));
-    var mesi = Math.ceil(durataSett / 4.33 - 1e-9);
+    var mesi = Math.ceil(durataSett * 7 / 30.4375 - 0.1); // mesi di calendario coperti
     var inizio = o.over55 ? 8 : 6, piano = [], imp = base, tot = 0;
     for (var m = 1; m <= mesi; m++) {
       if (m >= inizio) imp = imp * 0.97;
