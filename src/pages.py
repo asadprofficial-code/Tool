@@ -418,3 +418,6 @@ from content_p1 import UPDATES, UPDATES_SCONTO_FAQ  # noqa: E402
 for _slug, _upd in UPDATES.items():
     PAGES[_slug].update(_upd)
 PAGES["calcolo-sconto"]["faqs"].append(UPDATES_SCONTO_FAQ)
+from content_p2 import UPDATES2  # noqa: E402
+for _slug, _upd in UPDATES2.items():
+    PAGES[_slug].update(_upd)

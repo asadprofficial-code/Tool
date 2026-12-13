@@ -236,6 +236,8 @@ HOME_FAQ = [
     ("La calcolatrice online è gratuita?", "Sì, la calcolatrice online è gratuita, non richiede registrazione e funziona su computer, tablet e smartphone."),
     ("Come si calcola la percentuale con la calcolatrice?", "Con la calcolatrice online scrivi 200×15% per ottenere il 15% di 200 (30); scrivi 200+15% per aggiungere il 15% a 200 (230), come nelle calcolatrici tascabili."),
     ("Posso usare la tastiera del computer?", "Sì: la calcolatrice accetta i tasti numerici, + − * / ( ) e la virgola; Invio calcola il risultato ed Esc cancella."),
+    ("Perché 2 + 3 × 4 fa 14?", "2 + 3 × 4 fa 14 perché la calcolatrice online rispetta la precedenza delle operazioni: la moltiplicazione viene eseguita prima dell'addizione. Usa le parentesi per cambiare l'ordine."),
+    ("Come si calcola una radice quadrata online?", "Per calcolare una radice quadrata premi il tasto √ e poi il numero: √144 dà 12. Per le potenze usa il tasto xʸ o il simbolo ^."),
     ("Quali sono gli altri calcolatori del sito?", "Oltre alla calcolatrice online il sito offre calcolatori per codice fiscale, stipendio netto, pensione, TFR, NASpI, IVA, interessi legali, termini processuali, giorni tra due date, percentuali e sconti."),
 ]
 
@@ -262,6 +264,20 @@ def build_home():
 <p>I decimali si scrivono con la virgola, come nell'uso italiano. Se cambi idea, il tasto ⌫ cancella l'ultimo carattere e C azzera tutto. L'ultima operazione resta visibile sopra il display, così puoi controllare cosa hai calcolato.</p>
 <h2>Come funziona il tasto percentuale</h2>
 <p>Il tasto % segue la logica delle calcolatrici tascabili. Moltiplicando, <strong>200 × 15%</strong> dà 30, cioè il 15% di 200. Sommando o sottraendo, la percentuale si calcola sul numero precedente: <strong>200 + 15%</strong> dà 230 e <strong>200 − 15%</strong> dà 170. È il modo più veloce per aggiungere l'IVA o togliere uno sconto; per i casi più complessi usa il <a href="./calcolo-percentuale/">calcolo percentuale</a> o il <a href="./calcolo-sconto/">calcolo sconto</a>.</p>
+<h2>Tasti e funzioni della calcolatrice</h2>
+<p>Ogni tasto della calcolatrice online ha un equivalente sulla tastiera del computer, così puoi lavorare senza mouse.</p>
+<table><thead><tr><th>Tasto</th><th>Funzione</th><th>Esempio</th><th>Da tastiera</th></tr></thead><tbody>
+<tr><td>+ − × ÷</td><td>Quattro operazioni</td><td>12 × 3 = 36</td><td>+ - * /</td></tr>
+<tr><td>%</td><td>Percentuale</td><td>80 − 25% = 60</td><td>%</td></tr>
+<tr><td>x²</td><td>Quadrato</td><td>9² = 81</td><td>—</td></tr>
+<tr><td>xʸ</td><td>Potenza</td><td>2^10 = 1024</td><td>^</td></tr>
+<tr><td>√</td><td>Radice quadrata</td><td>√144 = 12</td><td>—</td></tr>
+<tr><td>( )</td><td>Parentesi</td><td>(5 + 3) × 2 = 16</td><td>( )</td></tr>
+<tr><td>⌫ / C</td><td>Cancella l'ultimo carattere / tutto</td><td>—</td><td>Backspace / Esc</td></tr>
+<tr><td>=</td><td>Risultato</td><td>—</td><td>Invio</td></tr></tbody></table>
+<h2>In che ordine vengono eseguite le operazioni?</h2>
+<p>La calcolatrice online segue l'ordine delle operazioni insegnato a scuola: prima le parentesi, poi potenze e radici, poi moltiplicazioni e divisioni, infine addizioni e sottrazioni. Per questo 2 + 3 × 4 dà 14 e non 20: se vuoi sommare prima, scrivi (2 + 3) × 4.</p>
+<p>Molte calcolatrici tascabili economiche eseguono invece le operazioni nell'ordine in cui vengono digitate, e lo stesso calcolo darebbe 20. Se un risultato ti sembra strano rispetto a quello di un'altra calcolatrice, controlla l'ordine e aggiungi le parentesi. La divisione per zero e la radice di un numero negativo vengono segnalate con un messaggio invece di un risultato.</p>
 <h2>Calcolatori pronti per i casi più comuni</h2>
 <p>Molti calcoli di tutti i giorni seguono regole precise che una calcolatrice generica non conosce. Per questo il sito raccoglie strumenti dedicati: il <a href="./calcolo-codice-fiscale/">calcolo del codice fiscale</a> con tutti i comuni italiani, lo <a href="./calcolo-stipendio-netto/">stipendio netto dalla RAL</a> con le aliquote IRPEF 2026, il <a href="./calcolo-iva/">calcolo e lo scorporo dell'IVA</a>, gli <a href="./calcolo-interessi-legali/">interessi legali</a> con i tassi storici e i <a href="./calcolo-giorni-tra-due-date/">giorni tra due date</a> con i giorni lavorativi.</p>
 {faq_html(HOME_FAQ)}

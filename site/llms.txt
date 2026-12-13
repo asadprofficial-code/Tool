@@ -7,29 +7,29 @@
 ## Codice Fiscale
 
 - [Calcolo del codice fiscale online](https://www.example.it/calcolo-codice-fiscale/): Calcola il codice fiscale online da nome, cognome, data e comune di nascita, anche per nati all'estero. Gratis, con spiegazione di ogni carattere.
-- [Codice fiscale inverso: decodifica gratuita](https://www.example.it/codice-fiscale-inverso/): Calcolo inverso del codice fiscale: inserisci i 16 caratteri e scopri data di nascita, sesso e comune o Stato estero di nascita. Gratis e immediato.
-- [Verifica del codice fiscale online](https://www.example.it/verifica-codice-fiscale/): Controlla se un codice fiscale è formalmente corretto: struttura, carattere di controllo e omocodia verificati in un secondo, senza inviare dati.
+- [Codice fiscale inverso: decodifica online](https://www.example.it/codice-fiscale-inverso/): Calcolo inverso del codice fiscale: inserisci i 16 caratteri e ricava data di nascita, sesso e comune o Stato estero. Decodifica gratuita e immediata.
+- [Verifica del codice fiscale online](https://www.example.it/verifica-codice-fiscale/): Verifica se un codice fiscale è formalmente corretto: struttura, giorno, mese e carattere di controllo controllati in un secondo. Gratis, senza inviare dati.
 
 ## Lavoro e Pensioni
 
 - [Calcolo dello stipendio netto 2026 dalla RAL](https://www.example.it/calcolo-stipendio-netto/): Calcola lo stipendio netto mensile dalla RAL con IRPEF 2026 (23-33-43%), detrazioni, cuneo fiscale e addizionali. Tabella netto 12, 13 e 14 mensilità.
-- [Calcolo della pensione netta dal lordo](https://www.example.it/calcolo-pensione-netta/): Calcola la pensione netta mensile dal lordo con IRPEF 2026, detrazione per redditi di pensione e addizionali. Calcolo gratuito e spiegato.
-- [Calcolo del TFR maturato](https://www.example.it/calcolo-tfr/): Calcola il TFR maturato: quota annua (RAL diviso 13,5), contributo 0,50% e rivalutazione annua. Stima gratuita della liquidazione lorda.
-- [Calcolo della tredicesima](https://www.example.it/calcolo-tredicesima/): Calcola la tredicesima mensilità in base allo stipendio lordo e ai mesi lavorati nell'anno. Formula, esempi e regole sui ratei spiegati.
-- [Calcolo della NASpI 2026](https://www.example.it/calcolo-naspi/): Calcola la NASpI 2026: importo mensile (75% + 25%), massimale 1.584,70 €, durata e riduzione del 3% dal 6° o 8° mese. Gratis e spiegato.
+- [Calcolo della pensione netta dal lordo](https://www.example.it/calcolo-pensione-netta/): Calcola la pensione netta mensile dal lordo con IRPEF 2026, no tax area 8.500 €, detrazione pensionati e addizionali. Tabella lordo-netto ed esempi.
+- [Calcolo del TFR maturato](https://www.example.it/calcolo-tfr/): Calcola il TFR maturato: quota annua (retribuzione ÷ 13,5), contributo 0,50% e rivalutazione 1,5% + 75% ISTAT. Esempi, tassazione e anticipo.
+- [Calcolo della tredicesima mensilità](https://www.example.it/calcolo-tredicesima/): Calcola la tredicesima in base allo stipendio lordo e ai mesi lavorati: formula, ratei, esempi, part-time, tassazione e date di pagamento 2026.
+- [Calcolo della NASpI 2026](https://www.example.it/calcolo-naspi/): Calcola la NASpI 2026: importo mensile (75% + 25%), massimale 1.584,70 €, durata fino a 24 mesi e riduzione del 3% dal 6° o 8° mese. Requisiti ed esempi.
 
 ## Fisco e Diritto
 
 - [Calcolo IVA e scorporo online](https://www.example.it/calcolo-iva/): Calcola l'IVA da aggiungere a un importo o scorpora l'IVA da un prezzo, con aliquote 22%, 10%, 5% e 4%. Formule, tabella ed esempi. Gratis.
-- [Calcolo degli interessi legali](https://www.example.it/calcolo-interessi-legali/): Calcola gli interessi legali su un capitale tra due date con i tassi storici dal 1990 al 2026 (1,6%). Dettaglio periodo per periodo, gratis.
-- [Calcolo dei termini processuali](https://www.example.it/calcolo-termini-processuali/): Calcola la scadenza dei termini processuali in avanti o a ritroso, con sospensione feriale di agosto e proroga se il termine cade di sabato o festivo.
-- [Calcolo del contributo unificato](https://www.example.it/calcolo-contributo-unificato/): Calcola il contributo unificato del processo civile in base al valore della causa e al grado di giudizio (appello +50%, Cassazione doppio). Tabella 2026.
+- [Calcolo degli interessi legali](https://www.example.it/calcolo-interessi-legali/): Calcola gli interessi legali su un capitale tra due date con tutti i tassi dal 1990 al 2026 (1,6%). Prospetto per periodi, esempi, cauzione affitto.
+- [Calcolo dei termini processuali](https://www.example.it/calcolo-termini-processuali/): Calcola la scadenza dei termini processuali in avanti o a ritroso, con sospensione feriale di agosto, sabato e festivi (art. 155 c.p.c.). Esempi e termini Cartabia.
+- [Calcolo del contributo unificato](https://www.example.it/calcolo-contributo-unificato/): Calcola il contributo unificato per valore della causa e grado di giudizio: tabella 2026, decreto ingiuntivo, appello +50%, Cassazione, esecuzioni ed esenzioni.
 
 ## Date e Matematica
 
 - [Calcolo dei giorni tra due date](https://www.example.it/calcolo-giorni-tra-due-date/): Calcola quanti giorni ci sono tra due date, in settimane, mesi e anni, e i giorni lavorativi esclusi weekend e festività italiane 2026. Gratis.
 - [Calcolo della percentuale online](https://www.example.it/calcolo-percentuale/): Calcola la percentuale di un numero, che percentuale è un valore su un altro, il totale, aumenti, sconti e variazioni percentuali. Gratis, con formule.
-- [Calcolo dello sconto percentuale](https://www.example.it/calcolo-sconto/): Calcola il prezzo scontato e il risparmio a partire dal prezzo iniziale e dalla percentuale di sconto. Utile per saldi e offerte, gratis.
+- [Calcolo dello sconto percentuale](https://www.example.it/calcolo-sconto/): Calcola il prezzo scontato e il risparmio da prezzo e percentuale di sconto, anche con sconti successivi. Formule per trovare la percentuale e il prezzo originale.
 
 ## Informazioni
 
