@@ -373,7 +373,7 @@ page("calcolo-percentuale", cat="date-e-matematica", tool="percentuale", ymyl=Fa
      h1="Calcolo della percentuale",
      kw="calcolo percentuale",
      lead="Scegli il tipo di calcolo, inserisci i due valori e ottieni subito il risultato: percentuale di un numero, rapporto percentuale, variazione, aumento o riduzione.",
-     form=(select("modo", "Che cosa vuoi calcolare", [("di", "Quanto è il X% di Y"), ("quale", "Che percentuale è X rispetto a Y"), ("var", "Variazione % da X a Y"), ("piu", "Aggiungi X% a Y"), ("meno", "Togli X% da Y")], "di") +
+     form=(select("modo", "Che cosa vuoi calcolare", [("di", "Quanto è il X% di Y"), ("quale", "Che percentuale è X rispetto a Y"), ("tot", "Di quale numero Y è il X%"), ("var", "Variazione % da X a Y"), ("piu", "Aggiungi X% a Y"), ("meno", "Togli X% da Y")], "di") +
            num_input("a", "Valore X", "20") + num_input("b", "Valore Y", "150")),
      example={"modo": "di", "a": "20", "b": "150"},
      example_text="Il 20% di 150 → 30",
@@ -395,7 +395,7 @@ page("calcolo-sconto", cat="date-e-matematica", tool="sconto", ymyl=False,
      h1="Calcolo dello sconto percentuale",
      kw="calcolatore percentuale di sconto",
      lead="Inserisci il prezzo e la percentuale di sconto: scopri subito il prezzo finale e quanto risparmi.",
-     form=(num_input("prezzo", "Prezzo iniziale (€)", "80") + num_input("sconto", "Sconto (%)", "25")),
+     form=(num_input("prezzo", "Prezzo iniziale (€)", "80") + num_input("sconto", "Sconto (%)", "25") + num_input("sconto2", "Secondo sconto (%) – facoltativo", "", hint="Per sconti successivi, es. 20% + 10%.")),
      example={"prezzo": "80", "sconto": "25"},
      example_text="80 € scontati del 25% → 60 €",
      sections=[
@@ -411,3 +411,10 @@ page("calcolo-sconto", cat="date-e-matematica", tool="sconto", ymyl=False,
      related=["calcolo-percentuale", "calcolo-iva"])
 
 ORDER = [s for c in CATEGORIES for s in c["pages"]]
+
+
+# ---- upgraded content for the top pages (Mega Prompt method)
+from content_p1 import UPDATES, UPDATES_SCONTO_FAQ  # noqa: E402
+for _slug, _upd in UPDATES.items():
+    PAGES[_slug].update(_upd)
+PAGES["calcolo-sconto"]["faqs"].append(UPDATES_SCONTO_FAQ)

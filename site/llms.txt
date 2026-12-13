@@ -6,13 +6,13 @@
 
 ## Codice Fiscale
 
-- [Calcolo del codice fiscale online](https://www.example.it/calcolo-codice-fiscale/): Calcola il codice fiscale da nome, cognome, data e luogo di nascita, anche per nati all'estero. Gratis, con spiegazione di ogni carattere.
+- [Calcolo del codice fiscale online](https://www.example.it/calcolo-codice-fiscale/): Calcola il codice fiscale online da nome, cognome, data e comune di nascita, anche per nati all'estero. Gratis, con spiegazione di ogni carattere.
 - [Codice fiscale inverso: decodifica gratuita](https://www.example.it/codice-fiscale-inverso/): Calcolo inverso del codice fiscale: inserisci i 16 caratteri e scopri data di nascita, sesso e comune o Stato estero di nascita. Gratis e immediato.
 - [Verifica del codice fiscale online](https://www.example.it/verifica-codice-fiscale/): Controlla se un codice fiscale è formalmente corretto: struttura, carattere di controllo e omocodia verificati in un secondo, senza inviare dati.
 
 ## Lavoro e Pensioni
 
-- [Calcolo dello stipendio netto 2026 dalla RAL](https://www.example.it/calcolo-stipendio-netto/): Calcola lo stipendio netto mensile dalla RAL con IRPEF 2026 (23-33-43%), detrazioni, cuneo fiscale e addizionali. Ogni passaggio spiegato.
+- [Calcolo dello stipendio netto 2026 dalla RAL](https://www.example.it/calcolo-stipendio-netto/): Calcola lo stipendio netto mensile dalla RAL con IRPEF 2026 (23-33-43%), detrazioni, cuneo fiscale e addizionali. Tabella netto 12, 13 e 14 mensilità.
 - [Calcolo della pensione netta dal lordo](https://www.example.it/calcolo-pensione-netta/): Calcola la pensione netta mensile dal lordo con IRPEF 2026, detrazione per redditi di pensione e addizionali. Calcolo gratuito e spiegato.
 - [Calcolo del TFR maturato](https://www.example.it/calcolo-tfr/): Calcola il TFR maturato: quota annua (RAL diviso 13,5), contributo 0,50% e rivalutazione annua. Stima gratuita della liquidazione lorda.
 - [Calcolo della tredicesima](https://www.example.it/calcolo-tredicesima/): Calcola la tredicesima mensilità in base allo stipendio lordo e ai mesi lavorati nell'anno. Formula, esempi e regole sui ratei spiegati.
@@ -20,15 +20,15 @@
 
 ## Fisco e Diritto
 
-- [Calcolo IVA e scorporo](https://www.example.it/calcolo-iva/): Calcola l'IVA da aggiungere a un importo o scorpora l'IVA da un prezzo finale, con aliquote 22%, 10%, 5% e 4%. Gratis, con formule.
+- [Calcolo IVA e scorporo online](https://www.example.it/calcolo-iva/): Calcola l'IVA da aggiungere a un importo o scorpora l'IVA da un prezzo, con aliquote 22%, 10%, 5% e 4%. Formule, tabella ed esempi. Gratis.
 - [Calcolo degli interessi legali](https://www.example.it/calcolo-interessi-legali/): Calcola gli interessi legali su un capitale tra due date con i tassi storici dal 1990 al 2026 (1,6%). Dettaglio periodo per periodo, gratis.
 - [Calcolo dei termini processuali](https://www.example.it/calcolo-termini-processuali/): Calcola la scadenza dei termini processuali in avanti o a ritroso, con sospensione feriale di agosto e proroga se il termine cade di sabato o festivo.
 - [Calcolo del contributo unificato](https://www.example.it/calcolo-contributo-unificato/): Calcola il contributo unificato del processo civile in base al valore della causa e al grado di giudizio (appello +50%, Cassazione doppio). Tabella 2026.
 
 ## Date e Matematica
 
-- [Calcolo dei giorni tra due date](https://www.example.it/calcolo-giorni-tra-due-date/): Calcola quanti giorni ci sono tra due date, in settimane, mesi e anni, e quanti sono i giorni lavorativi escludendo weekend e festività italiane.
-- [Calcolo della percentuale](https://www.example.it/calcolo-percentuale/): Calcola la percentuale di un numero, che percentuale è un valore rispetto a un altro, aumenti e diminuzioni percentuali. Gratis, con formule ed esempi.
+- [Calcolo dei giorni tra due date](https://www.example.it/calcolo-giorni-tra-due-date/): Calcola quanti giorni ci sono tra due date, in settimane, mesi e anni, e i giorni lavorativi esclusi weekend e festività italiane 2026. Gratis.
+- [Calcolo della percentuale online](https://www.example.it/calcolo-percentuale/): Calcola la percentuale di un numero, che percentuale è un valore su un altro, il totale, aumenti, sconti e variazioni percentuali. Gratis, con formule.
 - [Calcolo dello sconto percentuale](https://www.example.it/calcolo-sconto/): Calcola il prezzo scontato e il risparmio a partire dal prezzo iniziale e dalla percentuale di sconto. Utile per saldi e offerte, gratis.
 
 ## Informazioni

@@ -4,7 +4,7 @@
   var C = window.Calc;
   var nf = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
   var nf0 = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
-  var nfp = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 4 });
+  var nfp = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 4, useGrouping: 'always' });
   var df = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   function eur(x) { return nf.format(x) + ' €'; }
   function $(root, sel) { return root.querySelector(sel); }
@@ -167,7 +167,7 @@
       if (!(ral > 0)) return err(root, 'Inserisci la RAL (retribuzione annua lorda).');
       var r = C.stipendioNetto({ ral: ral, mensilita: +val(root, 'mensilita'), addReg: numRaw(root, 'addreg'), addCom: numRaw(root, 'addcom'), indeterminato: val(root, 'contratto') !== 'det' });
       show(root, big('Stipendio netto mensile stimato', eur(r.nettoMensile)) + rows([
-        ['RAL', eur(ral)], ['Contributi INPS (9,19%)', '− ' + eur(r.contributi)], ['Reddito imponibile IRPEF', eur(r.imponibile)],
+        ['RAL', eur(ral)], ['Contributi INPS (9,19%' + (r.contributoAggiuntivo ? ' + 1% oltre 56.224 €' : '') + ')', '− ' + eur(r.contributi)], ['Reddito imponibile IRPEF', eur(r.imponibile)],
         ['IRPEF lorda (23% / 33% / 43%)', eur(r.irpefLorda)], ['Detrazioni lavoro dipendente', '− ' + eur(r.detrazioni)],
         ['Ulteriore detrazione (cuneo fiscale)', '− ' + eur(r.ulterioreDetrazione)], ['IRPEF netta', eur(r.irpefNetta)],
         ['Addizionali regionale + comunale', '− ' + eur(r.addizionali)], ['Somma esente (cuneo fiscale)', '+ ' + eur(r.sommaEsente)],
@@ -288,13 +288,15 @@
   };
   T.percentuale = function (root) {
     return function () {
-      var modo = val(root, 'modo'), a = numRaw(root, 'a'), b = numRaw(root, 'b'), r, label, f;
+      var modo = val(root, 'modo'), a = num(root, 'a'), b = num(root, 'b'), r, label, f, A, B;
       if (isNaN(a) || isNaN(b)) return err(root, 'Inserisci entrambi i valori.');
-      if (modo === 'di') { r = C.percentDi(a, b); label = a + '% di ' + b; f = nfp.format(r); }
-      else if (modo === 'quale') { r = C.qualePercentuale(a, b); label = a + ' rispetto a ' + b; f = nfp.format(r) + '%'; }
-      else if (modo === 'var') { r = C.variazione(a, b); label = 'Variazione da ' + a + ' a ' + b; f = (r > 0 ? '+' : '') + nfp.format(r) + '%'; }
-      else if (modo === 'piu') { r = b * (1 + a / 100); label = b + ' + ' + a + '%'; f = nfp.format(r); }
-      else { r = b * (1 - a / 100); label = b + ' − ' + a + '%'; f = nfp.format(r); }
+      A = nfp.format(a); B = nfp.format(b);
+      if (modo === 'di') { r = C.percentDi(a, b); label = 'Il ' + A + '% di ' + B; f = nfp.format(r); }
+      else if (modo === 'quale') { r = C.qualePercentuale(a, b); label = A + ' rispetto a ' + B; f = nfp.format(r) + '%'; }
+      else if (modo === 'tot') { r = b * 100 / a; label = B + ' è il ' + A + '% di'; f = nfp.format(r); }
+      else if (modo === 'var') { r = C.variazione(a, b); label = 'Variazione da ' + A + ' a ' + B; f = (r > 0 ? '+' : '') + nfp.format(r) + '%'; }
+      else if (modo === 'piu') { r = b * (1 + a / 100); label = B + ' + ' + A + '%'; f = nfp.format(r); }
+      else { r = b * (1 - a / 100); label = B + ' − ' + A + '%'; f = nfp.format(r); }
       if (!isFinite(r)) return err(root, 'Il calcolo non è possibile con un valore pari a zero.');
       show(root, big(label, f));
       return true;
@@ -302,11 +304,15 @@
   };
   T.sconto = function (root) {
     return function () {
-      var p = num(root, 'prezzo'), s = numRaw(root, 'sconto');
+      var p = num(root, 'prezzo'), s = num(root, 'sconto'), s2 = num(root, 'sconto2');
       if (!(p > 0)) return err(root, 'Inserisci il prezzo di partenza.');
       if (!(s >= 0 && s <= 100)) return err(root, 'Lo sconto va da 0 a 100%.');
-      var r = C.sconto(p, s);
-      show(root, big('Prezzo scontato', eur(r.finale)) + rows([['Prezzo iniziale', eur(p)], ['Sconto ' + nfp.format(s) + '%', '− ' + eur(r.risparmio)], ['Prezzo finale', eur(r.finale), true]]));
+      if (!isNaN(s2) && !(s2 >= 0 && s2 <= 100)) return err(root, 'Il secondo sconto va da 0 a 100%.');
+      var r = C.sconto(p, s), list = [['Prezzo iniziale', eur(p)], ['Sconto ' + nfp.format(s) + '%', '− ' + eur(r.risparmio)]];
+      var fin = r.finale;
+      if (s2 > 0) { var r2x = C.sconto(fin, s2); list.push(['Prezzo dopo il primo sconto', eur(fin)], ['Ulteriore sconto ' + nfp.format(s2) + '%', '− ' + eur(r2x.risparmio)]); fin = r2x.finale; }
+      list.push(['Prezzo finale', eur(fin), true], ['Risparmio totale', eur(p - fin) + ' (' + nfp.format((p - fin) / p * 100) + '%)']);
+      show(root, big('Prezzo scontato', eur(fin)) + rows(list));
       return true;
     };
   };

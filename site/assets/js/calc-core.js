@@ -106,10 +106,12 @@
   };
 
   /* Stipendio netto (stima annua) */
+  C.SOGLIA_IVS_AGG = 56224;
   C.stipendioNetto = function (o) {
     var ral = +o.ral, mens = +o.mensilita || 13, inps = (o.inps == null ? 9.19 : +o.inps) / 100;
     var addReg = (o.addReg == null ? 1.73 : +o.addReg) / 100, addCom = (o.addCom == null ? 0.8 : +o.addCom) / 100;
-    var contributi = ral * inps;
+    var aggiuntivo = Math.max(0, ral - C.SOGLIA_IVS_AGG) * 0.01; // +1% oltre 56.224 € (circ. INPS 6/2026)
+    var contributi = ral * inps + aggiuntivo;
     var imponibile = ral - contributi;
     var lorda = C.irpefLorda(imponibile);
     var detr = C.detrazioneLavoro(imponibile, o.indeterminato !== false);
@@ -120,7 +122,7 @@
     var addiz = imponibile * (addReg + addCom);
     var nettoAnnuo = imponibile - netta - addiz + somma + trattIntegr;
     return {
-      contributi: r2(contributi), imponibile: r2(imponibile), irpefLorda: r2(lorda), detrazioni: r2(detr),
+      contributi: r2(contributi), contributoAggiuntivo: r2(aggiuntivo), imponibile: r2(imponibile), irpefLorda: r2(lorda), detrazioni: r2(detr),
       ulterioreDetrazione: r2(ult), irpefNetta: r2(netta), addizionali: r2(addiz), sommaEsente: r2(somma),
       trattamentoIntegrativo: trattIntegr, nettoAnnuo: r2(nettoAnnuo), nettoMensile: r2(nettoAnnuo / mens)
     };
