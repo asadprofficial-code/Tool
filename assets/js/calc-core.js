@@ -1,0 +1,308 @@
+/* calc-core.js — pure calculation functions (no DOM). Used by every tool page and by the tests. */
+(function (root) {
+  'use strict';
+  var C = {};
+
+  /* ---------- helpers ---------- */
+  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  C.r2 = r2;
+  function toUTC(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+  C.parseDate = function (s) { // "YYYY-MM-DD" -> local Date (no TZ shift)
+    if (!s) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return (d.getMonth() === +m[2] - 1) ? d : null;
+  };
+  C.fmtISO = function (d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  C.daysBetween = function (a, b) { return Math.round((toUTC(b) - toUTC(a)) / 86400000); };
+  C.addDays = function (d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+
+  /* ---------- Italian public holidays ---------- */
+  function easter(y) { // Anonymous Gregorian algorithm
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+      f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+      i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, month - 1, day);
+  }
+  C.easter = easter;
+  C.isHoliday = function (d) {
+    var y = d.getFullYear(), md = (d.getMonth() + 1) * 100 + d.getDate();
+    var fixed = [101, 106, 425, 501, 602, 815, 1101, 1208, 1225, 1226];
+    if (y >= 2026) fixed.push(1004); // L. 151/2025: San Francesco d'Assisi
+    if (fixed.indexOf(md) >= 0) return true;
+    var em = C.addDays(easter(y), 1); // Lunedì dell'Angelo
+    return toUTC(em) === toUTC(d);
+  };
+  C.isWorkingDay = function (d) { var w = d.getDay(); return w !== 0 && w !== 6 && !C.isHoliday(d); };
+
+  /* ---------- Giorni tra due date ---------- */
+  C.giorniTraDate = function (a, b, includiFine) {
+    var sign = 1;
+    if (toUTC(b) < toUTC(a)) { var t = a; a = b; b = t; sign = -1; }
+    var giorni = C.daysBetween(a, b) + (includiFine ? 1 : 0);
+    var lav = 0, x = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    var end = includiFine ? b : C.addDays(b, -1);
+    while (toUTC(x) <= toUTC(end)) { if (C.isWorkingDay(x)) lav++; x = C.addDays(x, 1); }
+    // anni / mesi / giorni
+    var y = b.getFullYear() - a.getFullYear(), m = b.getMonth() - a.getMonth(), dd = b.getDate() - a.getDate();
+    if (dd < 0) { m--; dd += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }
+    if (m < 0) { y--; m += 12; }
+    return { giorni: giorni * sign, settimane: Math.floor(giorni / 7), giorniResto: giorni % 7, anni: y, mesi: m, giorniAMG: dd, lavorativi: lav };
+  };
+
+  /* ---------- Percentuale & sconto ---------- */
+  C.percentDi = function (p, n) { return n * p / 100; };
+  C.qualePercentuale = function (x, n) { return n === 0 ? NaN : x / n * 100; };
+  C.variazione = function (da, a) { return da === 0 ? NaN : (a - da) / Math.abs(da) * 100; };
+  C.sconto = function (prezzo, perc) { var s = prezzo * perc / 100; return { risparmio: r2(s), finale: r2(prezzo - s) }; };
+  C.scontoInverso = function (prezzo, finale) { return prezzo === 0 ? NaN : (prezzo - finale) / prezzo * 100; };
+
+  /* ---------- IVA ---------- */
+  C.iva = function (imponibile, aliquota) { var i = imponibile * aliquota / 100; return { imponibile: r2(imponibile), iva: r2(i), totale: r2(imponibile + i) }; };
+  C.scorporoIva = function (totale, aliquota) { var imp = totale / (1 + aliquota / 100); return { imponibile: r2(imp), iva: r2(totale - imp), totale: r2(totale) }; };
+
+  /* ---------- IRPEF 2026 ---------- */
+  C.IRPEF_2026 = [[28000, 0.23], [50000, 0.33], [Infinity, 0.43]]; // L. 199/2025 art.1 c.3
+  C.irpefLorda = function (r) {
+    var tax = 0, prev = 0;
+    for (var i = 0; i < C.IRPEF_2026.length; i++) {
+      var lim = C.IRPEF_2026[i][0], rate = C.IRPEF_2026[i][1];
+      if (r > prev) tax += (Math.min(r, lim) - prev) * rate;
+      prev = lim;
+    }
+    return tax;
+  };
+  // art. 13 c.1 TUIR (lavoro dipendente), anno intero
+  C.detrazioneLavoro = function (r, indeterminato) {
+    var d;
+    if (r <= 15000) { d = 1955; var min = indeterminato === false ? 690 : 1380; if (d < min) d = min; }
+    else if (r <= 28000) d = 1910 + 1190 * (28000 - r) / 13000;
+    else if (r <= 50000) d = 1910 * (50000 - r) / 22000;
+    else d = 0;
+    if (r > 25000 && r <= 35000) d += 65;
+    return d;
+  };
+  // art. 13 c.3 TUIR (pensione), anno intero
+  C.detrazionePensione = function (r) {
+    if (r <= 8500) return 1955;
+    if (r <= 28000) return 700 + 1255 * (28000 - r) / 19500;
+    if (r <= 50000) return 700 * (50000 - r) / 22000;
+    return 0;
+  };
+  // L. 207/2024 art.1 c.4 (somma non imponibile) e c.6 (ulteriore detrazione)
+  C.sommaEsente = function (redditoComplessivo, redditoLavoro) {
+    if (redditoComplessivo > 20000) return 0;
+    var p = redditoLavoro <= 8500 ? 0.071 : (redditoLavoro <= 15000 ? 0.053 : 0.048);
+    return redditoLavoro * p;
+  };
+  C.ulterioreDetrazione = function (r) {
+    if (r <= 20000 || r >= 40000) return 0;
+    if (r <= 32000) return 1000;
+    return 1000 * (40000 - r) / 8000;
+  };
+
+  /* Stipendio netto (stima annua) */
+  C.SOGLIA_IVS_AGG = 56224;
+  C.stipendioNetto = function (o) {
+    var ral = +o.ral, mens = +o.mensilita || 13, inps = (o.inps == null ? 9.19 : +o.inps) / 100;
+    var addReg = (o.addReg == null ? 1.73 : +o.addReg) / 100, addCom = (o.addCom == null ? 0.8 : +o.addCom) / 100;
+    var aggiuntivo = Math.max(0, ral - C.SOGLIA_IVS_AGG) * 0.01; // +1% oltre 56.224 € (circ. INPS 6/2026)
+    var contributi = ral * inps + aggiuntivo;
+    var imponibile = ral - contributi;
+    var lorda = C.irpefLorda(imponibile);
+    var detr = C.detrazioneLavoro(imponibile, o.indeterminato !== false);
+    var ult = C.ulterioreDetrazione(imponibile);
+    var netta = Math.max(0, lorda - detr - ult);
+    var trattIntegr = (imponibile <= 15000 && lorda > detr - 75) ? 1200 : 0;
+    var somma = C.sommaEsente(imponibile, imponibile);
+    var addiz = imponibile * (addReg + addCom);
+    var nettoAnnuo = imponibile - netta - addiz + somma + trattIntegr;
+    return {
+      contributi: r2(contributi), contributoAggiuntivo: r2(aggiuntivo), imponibile: r2(imponibile), irpefLorda: r2(lorda), detrazioni: r2(detr),
+      ulterioreDetrazione: r2(ult), irpefNetta: r2(netta), addizionali: r2(addiz), sommaEsente: r2(somma),
+      trattamentoIntegrativo: trattIntegr, nettoAnnuo: r2(nettoAnnuo), nettoMensile: r2(nettoAnnuo / mens)
+    };
+  };
+
+  /* Pensione netta (stima annua, 13 mensilità) */
+  C.pensioneNetta = function (o) {
+    var lordo = +o.lordoAnnuo;
+    var addReg = (o.addReg == null ? 1.73 : +o.addReg) / 100, addCom = (o.addCom == null ? 0.8 : +o.addCom) / 100;
+    var lorda = C.irpefLorda(lordo), detr = C.detrazionePensione(lordo);
+    var netta = Math.max(0, lorda - detr);
+    var addiz = lordo <= 8500 ? 0 : lordo * (addReg + addCom);
+    var netto = lordo - netta - addiz;
+    return { irpefLorda: r2(lorda), detrazioni: r2(detr), irpefNetta: r2(netta), addizionali: r2(addiz), nettoAnnuo: r2(netto), nettoMensile: r2(netto / 13) };
+  };
+
+  /* ---------- TFR (art. 2120 c.c.) ---------- */
+  C.tfr = function (o) {
+    var ral = +o.ral, anni = Math.max(0, Math.floor(+o.anni)), riv = (+o.rivalutazione || 0) / 100;
+    var quota = ral / 13.5 - ral * 0.005; // quota annua al netto dello 0,50% (L. 297/1982)
+    var fondo = 0, quote = 0, rivTot = 0;
+    for (var i = 0; i < anni; i++) {
+      var rv = fondo * riv; rivTot += rv; fondo += rv + quota; quote += quota;
+    }
+    return { quotaAnnua: r2(quota), quoteAccantonate: r2(quote), rivalutazione: r2(rivTot), tfrLordo: r2(fondo) };
+  };
+
+  /* ---------- Tredicesima ---------- */
+  C.tredicesima = function (lordoMensile, mesi) { mesi = Math.min(12, Math.max(0, +mesi)); return r2(lordoMensile * mesi / 12); };
+
+  /* ---------- NASpI 2026 (circ. INPS 4/2026) ---------- */
+  C.NASPI = { soglia: 1456.72, massimo: 1584.70 };
+  C.naspi = function (o) {
+    var rm = +o.retribuzioneMedia, sett = Math.max(0, Math.floor(+o.settimane || 0));
+    var base = rm <= C.NASPI.soglia ? rm * 0.75 : C.NASPI.soglia * 0.75 + (rm - C.NASPI.soglia) * 0.25;
+    base = Math.min(base, C.NASPI.massimo);
+    var durataSett = Math.min(104, Math.floor(sett / 2));
+    var mesi = Math.ceil(durataSett / 4.33 - 1e-9);
+    var inizio = o.over55 ? 8 : 6, piano = [], imp = base, tot = 0;
+    for (var m = 1; m <= mesi; m++) {
+      if (m >= inizio) imp = imp * 0.97;
+      piano.push(r2(imp)); tot += imp;
+    }
+    return { importoIniziale: r2(base), durataSettimane: durataSett, mesi: mesi, piano: piano, totale: r2(tot) };
+  };
+
+  /* ---------- Interessi legali ---------- */
+  C.TASSI_LEGALI = [ // [data inizio, tasso %]
+    ['1990-12-16', 10], ['1997-01-01', 5], ['1999-01-01', 2.5], ['2001-01-01', 3.5], ['2002-01-01', 3], ['2004-01-01', 2.5],
+    ['2008-01-01', 3], ['2010-01-01', 1], ['2011-01-01', 1.5], ['2012-01-01', 2.5], ['2014-01-01', 1], ['2015-01-01', 0.5],
+    ['2016-01-01', 0.2], ['2017-01-01', 0.1], ['2018-01-01', 0.3], ['2019-01-01', 0.8], ['2020-01-01', 0.05], ['2021-01-01', 0.01],
+    ['2022-01-01', 1.25], ['2023-01-01', 5], ['2024-01-01', 2.5], ['2025-01-01', 2], ['2026-01-01', 1.6]
+  ];
+  C.interessiLegali = function (capitale, da, a) {
+    var periodi = [], tot = 0;
+    if (toUTC(a) <= toUTC(da)) return { periodi: periodi, totale: 0 };
+    var T = C.TASSI_LEGALI;
+    for (var i = 0; i < T.length; i++) {
+      var s = C.parseDate(T[i][0]), e = i + 1 < T.length ? C.parseDate(T[i + 1][0]) : null;
+      var ps = toUTC(da) > toUTC(s) ? da : s, pe = e && toUTC(e) < toUTC(a) ? e : a;
+      if (toUTC(pe) <= toUTC(ps)) continue;
+      var gg = C.daysBetween(ps, pe), int = capitale * T[i][1] / 100 * gg / 365;
+      tot += int;
+      periodi.push({ dal: C.fmtISO(ps), al: C.fmtISO(C.addDays(pe, -1)), giorni: gg, tasso: T[i][1], interessi: r2(int) });
+    }
+    return { periodi: periodi, totale: r2(tot), montante: r2(capitale + tot) };
+  };
+
+  /* ---------- Termini processuali ---------- */
+  // sospensione feriale 1-31 agosto (L. 742/1969); scadenza festiva o di sabato prorogata (art. 155 c.p.c.)
+  function inAgosto(d) { return d.getMonth() === 7; }
+  C.terminiProcessuali = function (o) {
+    var start = o.data, n = Math.max(0, Math.floor(+o.giorni)), dir = o.aRitroso ? -1 : 1, sosp = !!o.sospensione;
+    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate()), contati = 0, saltati = 0;
+    while (contati < n) {
+      d = C.addDays(d, dir);
+      if (sosp && inAgosto(d)) { saltati++; continue; }
+      contati++;
+    }
+    var calcolata = d, spost = 0;
+    var festivo = function (x) { return x.getDay() === 0 || x.getDay() === 6 || C.isHoliday(x); };
+    while (festivo(d)) { d = C.addDays(d, dir); spost++; }
+    return { calcolata: calcolata, scadenza: d, giorniSospensione: saltati, giorniSpostamento: spost };
+  };
+
+  /* ---------- Contributo unificato (art. 13 c.1 DPR 115/2002) ---------- */
+  C.CU_SCAGLIONI = [[1100, 43], [5200, 98], [26000, 237], [52000, 518], [260000, 759], [520000, 1214], [Infinity, 1686]];
+  C.contributoUnificato = function (o) {
+    var base;
+    if (o.indeterminabile) base = o.giudiceDiPace ? 237 : 518;
+    else { var v = +o.valore; for (var i = 0; i < C.CU_SCAGLIONI.length; i++) { if (v <= C.CU_SCAGLIONI[i][0]) { base = C.CU_SCAGLIONI[i][1]; break; } } }
+    var molt = o.grado === 'appello' ? 1.5 : (o.grado === 'cassazione' ? 2 : 1);
+    return { base: base, importo: r2(base * molt) };
+  };
+
+  /* ---------- Codice fiscale ---------- */
+  var MESI = 'ABCDEHLMPRST';
+  var ODD = { 0: 1, 1: 0, 2: 5, 3: 7, 4: 9, 5: 13, 6: 15, 7: 17, 8: 19, 9: 21, A: 1, B: 0, C: 5, D: 7, E: 9, F: 13, G: 15, H: 17, I: 19, J: 21, K: 2, L: 4, M: 18, N: 20, O: 11, P: 3, Q: 6, R: 8, S: 12, T: 14, U: 16, V: 10, W: 22, X: 25, Y: 24, Z: 23 };
+  var OMOCODIA = 'LMNPQRSTUV', OMO_POS = [6, 7, 9, 10, 12, 13, 14];
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, ''); }
+  C.normName = norm;
+  function cons(s) { return s.replace(/[AEIOU]/g, ''); }
+  function voc(s) { return s.replace(/[^AEIOU]/g, ''); }
+  C.cfCognome = function (s) { s = norm(s); return (cons(s) + voc(s) + 'XXX').slice(0, 3); };
+  C.cfNome = function (s) { s = norm(s); var c = cons(s); if (c.length >= 4) return c[0] + c[2] + c[3]; return (c + voc(s) + 'XXX').slice(0, 3); };
+  C.cfCheck = function (s15) {
+    var sum = 0;
+    for (var i = 0; i < 15; i++) { var ch = s15[i]; sum += (i % 2 === 0) ? ODD[ch] : (/[0-9]/.test(ch) ? +ch : ch.charCodeAt(0) - 65); }
+    return String.fromCharCode(65 + sum % 26);
+  };
+  C.calcolaCF = function (o) { // {cognome,nome,sesso:'M'|'F',data:Date,belfiore}
+    var d = o.data, yy = String(d.getFullYear()).slice(-2), mm = MESI[d.getMonth()];
+    var gg = d.getDate() + (o.sesso === 'F' ? 40 : 0);
+    var s = C.cfCognome(o.cognome) + C.cfNome(o.nome) + yy + mm + String(gg).padStart(2, '0') + String(o.belfiore).toUpperCase();
+    return s + C.cfCheck(s);
+  };
+  C.deomocodia = function (cf) {
+    var a = cf.split('');
+    OMO_POS.forEach(function (p) { var k = OMOCODIA.indexOf(a[p]); if (k >= 0) a[p] = String(k); });
+    return a.join('');
+  };
+  C.validaCF = function (cf) {
+    cf = String(cf || '').toUpperCase().replace(/\s/g, '');
+    if (!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(cf)) return { valido: false, errore: 'formato' };
+    if (C.cfCheck(cf.slice(0, 15)) !== cf[15]) return { valido: false, errore: 'carattere di controllo', atteso: C.cfCheck(cf.slice(0, 15)) };
+    var base = C.deomocodia(cf);
+    var gg = +base.slice(9, 11);
+    if (!((gg >= 1 && gg <= 31) || (gg >= 41 && gg <= 71))) return { valido: false, errore: 'giorno' };
+    return { valido: true, omocodico: base !== cf, base: base };
+  };
+  C.decodificaCF = function (cf, oggi) {
+    var v = C.validaCF(cf);
+    if (!v.valido) return v;
+    var b = v.base, yy = +b.slice(6, 8), mese = MESI.indexOf(b[8]), gg = +b.slice(9, 11), sesso = gg > 40 ? 'F' : 'M';
+    if (gg > 40) gg -= 40;
+    oggi = oggi || new Date();
+    var curYY = oggi.getFullYear() % 100, secolo = yy <= curYY ? 2000 : 1900;
+    return { valido: true, omocodico: v.omocodico, sesso: sesso, anno: secolo + yy, annoAlternativo: (secolo === 2000 ? 1900 : 2000) + yy, mese: mese + 1, giorno: gg, belfiore: b.slice(11, 15) };
+  };
+
+  /* ---------- Calcolatrice: parser sicuro (no eval) ---------- */
+  C.valuta = function (expr) {
+    var s = String(expr).replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/−/g, '-').replace(/\s+/g, '');
+    var pos = 0;
+    function peek() { return s[pos]; }
+    function num() {
+      var st = pos; while (pos < s.length && /[0-9.]/.test(s[pos])) pos++;
+      if (st === pos) throw new Error('Espressione non valida');
+      var n = parseFloat(s.slice(st, pos)); if (isNaN(n)) throw new Error('Numero non valido'); return n;
+    }
+    function factor() {
+      var c = peek(), v;
+      if (c === '-') { pos++; return -factor(); }
+      if (c === '+') { pos++; return factor(); }
+      if (c === '√') { pos++; v = factor(); if (v < 0) throw new Error('Radice di numero negativo'); return Math.sqrt(v); }
+      if (c === '(') { pos++; v = expr0(); if (peek() !== ')') throw new Error('Parentesi mancante'); pos++; }
+      else v = num();
+      while (peek() === '%' || peek() === '²' || peek() === '^') {
+        if (peek() === '%') { pos++; v = v / 100; }
+        else if (peek() === '²') { pos++; v = v * v; }
+        else { pos++; v = Math.pow(v, factor()); }
+      }
+      return v;
+    }
+    function term() {
+      var v = factor();
+      while (peek() === '*' || peek() === '/') {
+        var op = s[pos++], r = factor();
+        if (op === '/' && r === 0) throw new Error('Divisione per zero');
+        v = op === '*' ? v * r : v / r;
+      }
+      return v;
+    }
+    /* like pocket calculators: 50+10% = 55, 50−10% = 45 */
+    function expr0() { var v = term(); while (peek() === '+' || peek() === '-') { var op = s[pos++], st = pos, r = term(); if (/^[\d.]+%$/.test(s.slice(st, pos))) r = v * r; v = op === '+' ? v + r : v - r; } return v; }
+    if (!s) return 0;
+    var out = expr0();
+    if (pos !== s.length) throw new Error('Espressione non valida');
+    return Math.round(out * 1e12) / 1e12;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = C; else root.Calc = C;
+})(this);

@@ -1,0 +1,2 @@
+# Paste here the line from AdSense > Sites > ads.txt, e.g.
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
