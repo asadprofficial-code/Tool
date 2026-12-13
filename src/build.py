@@ -10,7 +10,9 @@ from pages import CATEGORIES, PAGES, ORDER  # noqa: E402
 
 # ------------------------------------------------------------------ CONFIG
 SITE_NAME = "CalcoloFacile"
-SITE_URL = "https://www.example.it"        # [CONFIRM] replace with the real domain, no trailing slash
+SITE_URL = os.environ.get("SITE_URL", "https://www.example.it")  # [CONFIRM] replace with the real domain, no trailing slash
+BASE_PATH = os.environ.get("BASE_PATH", "/")  # site root path, e.g. "/Tool/" on GitHub Pages
+PREVIEW = os.environ.get("PREVIEW") == "1"  # preview build: noindex everywhere
 UPDATED = date(2026, 12, 12)
 UPDATED_IT = "12 dicembre 2026"
 OWNER = "[CONFIRM: nome e cognome o ragione sociale del titolare]"
@@ -69,7 +71,7 @@ def layout(path, title, desc, body, schemas=(), base=None, noindex=False, active
     foot_cols = "".join(
         f'<div><h2>{E(c["name"])}</h2><ul>' + "".join(f'<li><a href="{b}{s}/">{E(PAGES[s]["h1"].split(":")[0])}</a></li>' for s in c["pages"]) + "</ul></div>"
         for c in CATEGORIES)
-    robots = "noindex,follow" if noindex else "index,follow,max-image-preview:large"
+    robots = "noindex,nofollow" if PREVIEW else ("noindex,follow" if noindex else "index,follow,max-image-preview:large")
     return f"""<!DOCTYPE html>
 <html lang="it" data-base="{b}">
 <head>
@@ -364,9 +366,9 @@ def legal_pages():
 def build_404():
     body = """<article class="content"><h1>Pagina non trovata</h1>
 <p class="lead">La pagina che cerchi non esiste o è stata spostata.</p>
-<p><a class="btn" href="/">Vai alla calcolatrice</a></p>
-<h2>Strumenti più usati</h2><ul>""" + "".join(f'<li><a href="/{s}/">{E(PAGES[s]["h1"].split(":")[0])}</a></li>' for s in ["calcolo-codice-fiscale", "calcolo-stipendio-netto", "calcolo-iva", "calcolo-percentuale", "calcolo-giorni-tra-due-date"]) + "</ul></article>"
-    return "404.html", layout("404.html", f"Pagina non trovata | {SITE_NAME}", "La pagina richiesta non esiste.", body, base="/", noindex=True)
+<p><a class="btn" href="{BP}">Vai alla calcolatrice</a></p>
+<h2>Strumenti più usati</h2><ul>""".replace("{BP}", BASE_PATH) + "".join(f'<li><a href="{BASE_PATH}{s}/">{E(PAGES[s]["h1"].split(":")[0])}</a></li>' for s in ["calcolo-codice-fiscale", "calcolo-stipendio-netto", "calcolo-iva", "calcolo-percentuale", "calcolo-giorni-tra-due-date"]) + "</ul></article>"
+    return "404.html", layout("404.html", f"Pagina non trovata | {SITE_NAME}", "La pagina richiesta non esiste.", body, base=BASE_PATH, noindex=True)
 
 
 # ------------------------------------------------------------------ STATIC FILES
@@ -386,7 +388,7 @@ def extras(indexable):
         sm.append(f"<url><loc>{url(p)}</loc><lastmod>{today}</lastmod></url>")
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
-    write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+    write("robots.txt", "User-agent: *\nDisallow: /\n" if PREVIEW else f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     llms = [f"# {SITE_NAME}", "", f"> Calcolatori online gratuiti in italiano, aggiornati alle regole del 2026. I calcoli avvengono nel browser. Ultima verifica: {today}.", "",
             f"- [Calcolatrice online]({SITE_URL}/): calcolatrice con percentuali, potenze e radici", ""]
     for c in CATEGORIES:
