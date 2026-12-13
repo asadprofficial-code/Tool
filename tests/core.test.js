@@ -1,0 +1,86 @@
+const C = require('../site/assets/js/calc-core.js');
+let fail = 0, pass = 0;
+function eq(name, got, exp, tol) {
+  const ok = (typeof exp === 'number') ? Math.abs(got - exp) <= (tol == null ? 0.01 : tol) : got === exp;
+  if (ok) pass++; else { fail++; console.log('FAIL', name, 'got', got, 'expected', exp); }
+}
+const D = C.parseDate;
+// Codice fiscale
+eq('cf mario rossi', C.calcolaCF({ cognome: 'Rossi', nome: 'Mario', sesso: 'M', data: D('1980-01-01'), belfiore: 'H501' }), 'RSSMRA80A01H501U');
+eq('nome 4 consonanti', C.cfNome('Gianfranco'), 'GFR');
+eq('cognome corto', C.cfCognome('Fo'), 'FOX');
+eq('accenti', C.cfCognome("D'Amìco"), 'DMC');
+const f = C.calcolaCF({ cognome: 'Bianchi', nome: 'Laura', sesso: 'F', data: D('1995-07-15'), belfiore: 'F205' });
+eq('cf femmina valido', C.validaCF(f).valido, true);
+const dec = C.decodificaCF(f, D('2026-12-12'));
+eq('decod giorno', dec.giorno, 15); eq('decod sesso', dec.sesso, 'F'); eq('decod anno', dec.anno, 1995); eq('decod belfiore', dec.belfiore, 'F205');
+eq('cf check errato', C.validaCF('RSSMRA80A01H501A').valido, false);
+eq('cf formato errato', C.validaCF('ABC').errore, 'formato');
+// omocodia: replace last digit of belfiore 1 -> M, recompute check
+const omo15 = 'RSSMRA80A01H50M'; const omo = omo15 + C.cfCheck(omo15);
+eq('omocodico valido', C.validaCF(omo).omocodico, true);
+eq('omocodico base', C.decodificaCF(omo).belfiore, 'H501');
+// IRPEF & detrazioni
+eq('irpef 30000', C.irpefLorda(30000), 7100);
+eq('irpef 60000', C.irpefLorda(60000), 6440 + 7260 + 4300);
+eq('detr lav 25000', C.detrazioneLavoro(25000), 2184.62);
+eq('detr lav 30000', C.detrazioneLavoro(30000), 1801.36);
+eq('detr lav 60000', C.detrazioneLavoro(60000), 0);
+eq('ult detr 36000', C.ulterioreDetrazione(36000), 500);
+eq('ult detr 25000', C.ulterioreDetrazione(25000), 1000);
+eq('somma esente 12000', C.sommaEsente(12000, 12000), 636);
+eq('detr pens 12000', C.detrazionePensione(12000), 1729.74);
+eq('detr pens 8000', C.detrazionePensione(8000), 1955);
+const st = C.stipendioNetto({ ral: 30000, mensilita: 13 });
+eq('stip contributi', st.contributi, 2757);
+eq('stip netto positivo', st.nettoAnnuo > 20000 && st.nettoAnnuo < 25000, true);
+const pn = C.pensioneNetta({ lordoAnnuo: 8000 });
+eq('pensione no tax area', pn.irpefNetta, 0);
+// NASpI
+eq('naspi 1000', C.naspi({ retribuzioneMedia: 1000, settimane: 104 }).importoIniziale, 750);
+eq('naspi 2000', C.naspi({ retribuzioneMedia: 2000, settimane: 104 }).importoIniziale, 1228.36);
+eq('naspi cap', C.naspi({ retribuzioneMedia: 4000, settimane: 104 }).importoIniziale, 1584.70);
+eq('naspi durata max', C.naspi({ retribuzioneMedia: 1000, settimane: 300 }).durataSettimane, 104);
+const nz = C.naspi({ retribuzioneMedia: 1000, settimane: 104 });
+eq('naspi mese5 pieno', nz.piano[4], 750); eq('naspi mese6 -3%', nz.piano[5], 727.5);
+eq('naspi over55 mese7 pieno', C.naspi({ retribuzioneMedia: 1000, settimane: 104, over55: true }).piano[6], 750);
+// IVA
+eq('iva 22', C.iva(100, 22).totale, 122); eq('scorporo', C.scorporoIva(122, 22).imponibile, 100);
+// Percentuale / sconto
+eq('20% di 150', C.percentDi(20, 150), 30); eq('30 su 150', C.qualePercentuale(30, 150), 20);
+eq('variazione', C.variazione(80, 100), 25); eq('sconto', C.sconto(80, 25).finale, 60); eq('sconto inverso', C.scontoInverso(80, 60), 25);
+// Contributo unificato
+eq('cu 1100', C.contributoUnificato({ valore: 1100 }).importo, 43);
+eq('cu 5200', C.contributoUnificato({ valore: 5200 }).importo, 98);
+eq('cu 5200.01', C.contributoUnificato({ valore: 5200.01 }).importo, 237);
+eq('cu appello 26000', C.contributoUnificato({ valore: 26000, grado: 'appello' }).importo, 355.5);
+eq('cu indet', C.contributoUnificato({ indeterminabile: true }).importo, 518);
+eq('cu oltre', C.contributoUnificato({ valore: 1e6 }).importo, 1686);
+// Interessi legali
+eq('int legali 2025', C.interessiLegali(10000, D('2025-01-01'), D('2026-01-01')).totale, 200);
+eq('int legali cross', C.interessiLegali(10000, D('2025-07-01'), D('2026-07-01')).periodi.length, 2);
+// Termini
+const t1 = C.terminiProcessuali({ data: D('2026-07-20'), giorni: 30, sospensione: true });
+eq('termine sosp calcolata', C.fmtISO(t1.calcolata), '2026-09-19'); eq('termine sosp scadenza (sabato->lunedi)', C.fmtISO(t1.scadenza), '2026-09-21');
+const t2 = C.terminiProcessuali({ data: D('2026-07-20'), giorni: 30, sospensione: false });
+eq('termine no sosp', C.fmtISO(t2.scadenza), '2026-08-19');
+const t3 = C.terminiProcessuali({ data: D('2026-12-28'), giorni: 2, aRitroso: true });
+eq('ritroso domenica->venerdi', C.fmtISO(t3.scadenza), '2026-12-24');
+// Date & holidays
+eq('pasqua 2026', C.fmtISO(C.easter(2026)), '2026-04-05');
+eq('pasquetta festiva', C.isHoliday(D('2026-04-06')), true);
+eq('4 ottobre 2027 festivo', C.isHoliday(D('2027-10-04')), true);
+eq('4 ottobre 2025 non festivo', C.isHoliday(D('2025-10-04')), false);
+eq('giorni anno', C.giorniTraDate(D('2026-01-01'), D('2026-12-31')).giorni, 364);
+eq('giorni inclusivo', C.giorniTraDate(D('2026-01-01'), D('2026-12-31'), true).giorni, 365);
+eq('lavorativi gennaio 2026', C.giorniTraDate(D('2026-01-01'), D('2026-01-31'), true).lavorativi, 20);
+// TFR & tredicesima
+eq('tfr 1 anno', C.tfr({ ral: 30000, anni: 1, rivalutazione: 0 }).tfrLordo, 2072.22);
+eq('tredicesima 6 mesi', C.tredicesima(2000, 6), 1000);
+// Calcolatrice
+eq('calc prec', C.valuta('2+3*4'), 14); eq('calc par', C.valuta('(2+3)×4'), 20);
+eq('calc perc', C.valuta('50%*200'), 100); eq('calc sqrt sq', C.valuta('√16+2²'), 8); eq('calc dec', C.valuta('0,1+0,2'), 0.3);
+let err = ''; try { C.valuta('1/0'); } catch (e) { err = e.message; } eq('calc div0', err, 'Divisione per zero');
+err = ''; try { C.valuta('alert(1)'); } catch (e) { err = 'x'; } eq('calc inject', err, 'x');
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

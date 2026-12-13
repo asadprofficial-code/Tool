@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcolo IVA Online: aggiungi o scorpora l&#x27;IVA (22%)</title>
+<meta name="description" content="Calcola l&#x27;IVA da aggiungere a un importo o scorpora l&#x27;IVA da un prezzo finale, con aliquote 22%, 10%, 5% e 4%. Gratis, con formule.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://www.example.it/calcolo-iva/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="CalcoloFacile">
+<meta property="og:title" content="Calcolo IVA Online: aggiungi o scorpora l&#x27;IVA (22%)">
+<meta property="og:description" content="Calcola l&#x27;IVA da aggiungere a un importo o scorpora l&#x27;IVA da un prezzo finale, con aliquote 22%, 10%, 5% e 4%. Gratis, con formule.">
+<meta property="og:url" content="https://www.example.it/calcolo-iva/">
+<meta property="og:image" content="https://www.example.it/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/site-config.js"></script>
+<script src="../assets/js/consent.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calcolo IVA e scorporo","url":"https://www.example.it/calcolo-iva/","description":"Calcola l'IVA da aggiungere a un importo o scorpora l'IVA da un prezzo finale, con aliquote 22%, 10%, 5% e 4%. Gratis, con formule.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"it-IT","isAccessibleForFree":true,"dateModified":"2026-12-12","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"CalcoloFacile","url":"https://www.example.it/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.example.it/"},{"@type":"ListItem","position":2,"name":"Fisco e Diritto","item":"https://www.example.it/fisco-e-diritto/"},{"@type":"ListItem","position":3,"name":"Calcolo IVA e scorporo","item":"https://www.example.it/calcolo-iva/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Come si scorpora l'IVA al 22%?","acceptedAnswer":{"@type":"Answer","text":"Per scorporare l'IVA al 22% si divide il prezzo finale per 1,22: il risultato è l'imponibile e la differenza è l'IVA."}},{"@type":"Question","name":"Come si calcola l'IVA al 10%?","acceptedAnswer":{"@type":"Answer","text":"L'IVA al 10% si calcola moltiplicando l'imponibile per 0,10; per scorporarla si divide il totale per 1,10."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site"><div class="wrap">
+<a class="logo" href="../"><span aria-hidden="true">=</span>CalcoloFacile</a>
+<nav class="main" aria-label="Menu principale"><ul><li><a href="../codice-fiscale/">Codice Fiscale</a></li><li><a href="../lavoro-e-pensioni/">Lavoro e Pensioni</a></li><li><a href="../fisco-e-diritto/" aria-current="page">Fisco e Diritto</a></li><li><a href="../date-e-matematica/">Date e Matematica</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<nav class="crumbs" aria-label="Percorso"><ol><li><a href="../">Home</a></li><li><a href="../fisco-e-diritto/">Fisco e Diritto</a></li><li aria-current="page">Calcolo IVA e scorporo</li></ol></nav>
+<h1>Calcolo IVA e scorporo</h1>
+<p class="lead">Scegli se aggiungere l&#x27;IVA a un imponibile o scorporarla da un totale, indica l&#x27;aliquota e ottieni subito imponibile, imposta e totale.</p>
+<div class="layout"><div>
+<section class="tool" data-tool="iva" aria-label="Calcolatore">
+<form novalidate><fieldset class="field radios"><legend>Cosa vuoi calcolare</legend><label class="radio"><input type="radio" name="modo" value="aggiungi" checked> Aggiungi IVA all'imponibile</label><label class="radio"><input type="radio" name="modo" value="scorporo"> Scorpora IVA dal totale</label></fieldset><div class="field"><label for="f-importo">Importo (€)</label><input id="f-importo" name="importo" type="text" inputmode="decimal" placeholder="100" autocomplete="off"></div><div class="field"><label for="f-aliquota">Aliquota IVA</label><select id="f-aliquota" name="aliquota"><option value="22" selected>22% – ordinaria</option><option value="10">10% – ridotta</option><option value="5">5% – ridotta</option><option value="4">4% – minima</option></select></div><div class="actions"><button class="btn" type="submit">Calcola</button><button type="button" class="btn ghost btn-reset">Azzera</button></div></form>
+<div class="result" aria-live="polite" hidden></div>
+<div class="tool-extra"><button type="button" class="btn ghost small example-btn" data-example="{&quot;modo&quot;: &quot;scorporo&quot;, &quot;importo&quot;: &quot;122&quot;, &quot;aliquota&quot;: &quot;22&quot;}">Prova con un esempio</button><button type="button" class="btn ghost small btn-copy">Copia risultato</button><button type="button" class="btn ghost small btn-share">Condividi</button></div>
+</section>
+<p class="meta">Esempio: Scorporo di 122 € al 22% → imponibile 100 €, IVA 22 €. Il calcolo avviene nel tuo browser: nessun dato viene inviato.</p>
+<div class="ad-slot" data-ad-slot=""></div>
+<article class="content">
+<nav class="toc" aria-label="In questa pagina"><strong>In questa pagina</strong><ol><li><a href="#le-formule-per-calcolare-l-iva">Le formule per calcolare l&#x27;IVA</a></li><li><a href="#quale-aliquota-usare">Quale aliquota usare</a></li><li><a href="#faq">Domande frequenti</a></li></ol></nav>
+<section id="le-formule-per-calcolare-l-iva"><h2>Le formule per calcolare l&#x27;IVA</h2><p>Per aggiungere l'IVA si moltiplica l'imponibile per l'aliquota: <strong>IVA = imponibile × aliquota ÷ 100</strong> e il totale è imponibile + IVA. Con 100 € al 22% l'IVA è 22 € e il totale 122 €.</p><p>Per scorporare l'IVA da un prezzo che la comprende si divide il totale per (1 + aliquota ÷ 100): <strong>imponibile = totale ÷ 1,22</strong> con l'aliquota ordinaria. Un errore frequente è togliere il 22% dal totale: 122 − 22% dà 95,16 €, non 100 €.</p></section><section id="quale-aliquota-usare"><h2>Quale aliquota usare</h2><p>In Italia l'aliquota ordinaria è il 22%. Le aliquote ridotte del 10%, 5% e 4% si applicano a beni e servizi indicati nelle tabelle allegate al DPR 633/1972, per esempio alcuni alimenti, interventi edilizi e prestazioni sanitarie. In caso di dubbio sulla corretta aliquota di un'operazione conviene rivolgersi a un commercialista.</p></section>
+
+<section class="faq" id="faq"><h2>Domande frequenti</h2><details><summary><h3>Come si scorpora l&#x27;IVA al 22%?</h3></summary><p>Per scorporare l&#x27;IVA al 22% si divide il prezzo finale per 1,22: il risultato è l&#x27;imponibile e la differenza è l&#x27;IVA.</p></details><details><summary><h3>Come si calcola l&#x27;IVA al 10%?</h3></summary><p>L&#x27;IVA al 10% si calcola moltiplicando l&#x27;imponibile per 0,10; per scorporarla si divide il totale per 1,10.</p></details></section>
+<section id="fonti"><h2>Fonti e aggiornamento</h2><ul><li>D.P.R. 26 ottobre 1972, n. 633 e tabelle allegate</li></ul><p class="meta">Valori e regole verificati il 12 dicembre 2026.</p></section>
+</article></div>
+<aside class="side"><div class="box"><h2>Altri strumenti: Fisco e Diritto</h2><ul><li><a href="../calcolo-interessi-legali/">Calcolo degli interessi legali</a></li><li><a href="../calcolo-termini-processuali/">Calcolo dei termini processuali</a></li><li><a href="../calcolo-contributo-unificato/">Calcolo del contributo unificato</a></li><li><a href="../fisco-e-diritto/">Tutti gli strumenti Fisco e Diritto →</a></li></ul></div><div class="box"><h2>Potrebbero servirti</h2><ul><li><a href="../calcolo-percentuale/">Calcolo della percentuale</a></li><li><a href="../calcolo-sconto/">Calcolo dello sconto percentuale</a></li></ul></div><div class="ad-slot" data-ad-slot=""></div></aside></div>
+</main>
+<footer class="site"><div class="wrap">
+<div class="cols"><div><h2>Codice Fiscale</h2><ul><li><a href="../calcolo-codice-fiscale/">Calcolo del codice fiscale online</a></li><li><a href="../codice-fiscale-inverso/">Codice fiscale inverso</a></li><li><a href="../verifica-codice-fiscale/">Verifica del codice fiscale online</a></li></ul></div><div><h2>Lavoro e Pensioni</h2><ul><li><a href="../calcolo-stipendio-netto/">Calcolo dello stipendio netto 2026 dalla RAL</a></li><li><a href="../calcolo-pensione-netta/">Calcolo della pensione netta dal lordo</a></li><li><a href="../calcolo-tfr/">Calcolo del TFR maturato</a></li><li><a href="../calcolo-tredicesima/">Calcolo della tredicesima</a></li><li><a href="../calcolo-naspi/">Calcolo della NASpI 2026</a></li></ul></div><div><h2>Fisco e Diritto</h2><ul><li><a href="../calcolo-iva/">Calcolo IVA e scorporo</a></li><li><a href="../calcolo-interessi-legali/">Calcolo degli interessi legali</a></li><li><a href="../calcolo-termini-processuali/">Calcolo dei termini processuali</a></li><li><a href="../calcolo-contributo-unificato/">Calcolo del contributo unificato</a></li></ul></div><div><h2>Date e Matematica</h2><ul><li><a href="../calcolo-giorni-tra-due-date/">Calcolo dei giorni tra due date</a></li><li><a href="../calcolo-percentuale/">Calcolo della percentuale</a></li><li><a href="../calcolo-sconto/">Calcolo dello sconto percentuale</a></li></ul></div>
+<div><h2>CalcoloFacile</h2><ul>
+<li><a href="../chi-siamo/">Chi siamo</a></li>
+<li><a href="../contatti/">Contatti</a></li>
+<li><a href="../privacy-policy/">Privacy policy</a></li>
+<li><a href="../cookie-policy/">Cookie policy</a></li>
+<li><a href="../termini-e-condizioni/">Termini e condizioni</a></li>
+<li><a href="../disclaimer/">Disclaimer</a></li>
+<li><button type="button" class="linkbtn" data-open-cookies>Preferenze cookie</button></li>
+<li data-dns hidden><button type="button" class="linkbtn" data-open-cookies>Do Not Sell or Share My Personal Information</button></li>
+</ul></div></div>
+<p>© 2026 CalcoloFacile. I risultati dei calcolatori sono stime a scopo informativo e non sostituiscono la consulenza di un professionista.</p>
+</div></footer>
+<script src="../assets/js/calc-core.js" defer></script>
+<script src="../assets/js/tools.js" defer></script>
+</body>
+</html>

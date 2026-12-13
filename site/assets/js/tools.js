@@ -1,0 +1,345 @@
+/* tools.js — binds each calculator UI to calc-core.js. Every tool lives in <div data-tool="name">. */
+(function () {
+  'use strict';
+  var C = window.Calc;
+  var nf = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+  var nf0 = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
+  var nfp = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 4 });
+  var df = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  function eur(x) { return nf.format(x) + ' €'; }
+  function $(root, sel) { return root.querySelector(sel); }
+  function val(root, name) { var el = root.querySelector('[name="' + name + '"]'); if (!el) return null; if (el.type === 'checkbox') return el.checked; if (el.type === 'radio') { var c = root.querySelector('[name="' + name + '"]:checked'); return c ? c.value : null; } return el.value; }
+  /* accepts 1.234,56 · 1234,56 · 1234.56 · 30.000 */
+  function num(root, name) {
+    var v = val(root, name); if (v === null || v === '') return NaN;
+    v = String(v).replace(/[\s€%]/g, '');
+    if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.');
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+    return parseFloat(v);
+  }
+  function numRaw(root, name) { var v = val(root, name); if (v === null || v === '') return NaN; return parseFloat(String(v).replace(',', '.')); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function show(root, html) { var out = $(root, '.result'); out.innerHTML = html; out.hidden = false; }
+  function err(root, msg) { show(root, '<p class="res-error" role="alert">' + esc(msg) + '</p>'); }
+  function rows(list) { return '<table class="res-table"><tbody>' + list.map(function (r) { return '<tr' + (r[2] ? ' class="strong"' : '') + '><th scope="row">' + esc(r[0]) + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>'; }
+  function big(label, value) { return '<p class="res-big"><span>' + esc(label) + '</span><strong>' + value + '</strong></p>'; }
+
+  /* share state in URL query (for visitors only) */
+  function saveState(root) {
+    try {
+      var p = new URLSearchParams();
+      root.querySelectorAll('input,select').forEach(function (el) {
+        if (!el.name || el.dataset.noshare) return;
+        if (el.type === 'checkbox') { if (el.checked) p.set(el.name, '1'); }
+        else if (el.type === 'radio') { if (el.checked) p.set(el.name, el.value); }
+        else if (el.value !== '') p.set(el.name, el.value);
+      });
+      history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p.toString() : ''));
+    } catch (e) { }
+  }
+  function loadState(root) {
+    try {
+      var p = new URLSearchParams(location.search), any = false;
+      p.forEach(function (v, k) {
+        var els = root.querySelectorAll('[name="' + k + '"]');
+        els.forEach(function (el) {
+          if (el.type === 'checkbox') el.checked = v === '1';
+          else if (el.type === 'radio') el.checked = el.value === v;
+          else el.value = v;
+          any = true;
+        });
+      });
+      return any;
+    } catch (e) { return false; }
+  }
+
+  var T = {};
+
+  /* ---- Calcolatrice ---- */
+  T.calcolatrice = function (root) {
+    var disp = $(root, '.calc-display'), hist = $(root, '.calc-history');
+    function set(v) { disp.value = v; }
+    function press(k) {
+      if (k === 'C') { set(''); hist.textContent = ''; return; }
+      if (k === '⌫') { set(disp.value.slice(0, -1)); return; }
+      if (k === '=') {
+        try { var r = C.valuta(disp.value); hist.textContent = disp.value + ' ='; set(String(r).replace('.', ',')); }
+        catch (e) { hist.textContent = e.message; }
+        return;
+      }
+      set(disp.value + k);
+    }
+    root.querySelectorAll('.calc-keys button').forEach(function (b) { b.addEventListener('click', function () { press(b.dataset.k); disp.focus(); }); });
+    disp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); press('='); }
+      if (e.key === 'Escape') { e.preventDefault(); press('C'); }
+    });
+    return function () { };
+  };
+
+  /* ---- Comune autocomplete (shared) ---- */
+  var comuniPromise = null;
+  function loadComuni(base) {
+    if (!comuniPromise) comuniPromise = fetch(base + 'assets/comuni.json').then(function (r) { return r.json(); });
+    return comuniPromise;
+  }
+  function comuneLabel(c) { return c[2] + (c[1] === 'EE' ? ' (Stato estero)' : ' (' + c[1] + ')') + (c[3] ? '' : ' – soppresso'); }
+  function attachComune(root, input, hidden, base) {
+    var list = document.createElement('ul'); list.className = 'ac-list'; list.setAttribute('role', 'listbox'); list.hidden = true;
+    input.parentNode.appendChild(list);
+    var items = [], active = -1;
+    function render() {
+      list.innerHTML = items.map(function (c, i) { return '<li role="option" id="ac-' + i + '"' + (i === active ? ' aria-selected="true" class="active"' : '') + ' data-i="' + i + '">' + esc(comuneLabel(c)) + '</li>'; }).join('');
+      list.hidden = !items.length;
+      input.setAttribute('aria-expanded', items.length ? 'true' : 'false');
+    }
+    function pick(i) { var c = items[i]; if (!c) return; input.value = comuneLabel(c); hidden.value = c[0]; items = []; render(); input.dispatchEvent(new Event('comune')); }
+    input.addEventListener('input', function () {
+      hidden.value = '';
+      var q = C.normName(input.value);
+      if (q.length < 2) { items = []; render(); return; }
+      loadComuni(base).then(function (all) {
+        var starts = [], contains = [];
+        for (var i = 0; i < all.length; i++) { var n = all[i][2].replace(/[^A-Z]/g, ''); if (n.indexOf(q) === 0) starts.push(all[i]); else if (n.indexOf(q) > 0) contains.push(all[i]); }
+        starts.sort(function (a, b) { return b[3] - a[3] || a[2].length - b[2].length; });
+        items = starts.concat(contains).slice(0, 10); active = -1; render();
+      });
+    });
+    input.addEventListener('keydown', function (e) {
+      if (list.hidden) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(items.length - 1, active + 1); render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(active); }
+      else if (e.key === 'Escape') { items = []; render(); }
+    });
+    list.addEventListener('mousedown', function (e) { var li = e.target.closest('li'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+    input.addEventListener('blur', function () { setTimeout(function () { items = []; render(); }, 150); });
+  }
+
+  /* ---- Codice fiscale ---- */
+  T.codicefiscale = function (root, base) {
+    attachComune(root, $(root, '[name="luogo"]'), $(root, '[name="belfiore"]'), base);
+    $(root, '[name="luogo"]').addEventListener('comune', function () { root.querySelector('form').requestSubmit(); });
+    return function () {
+      var cog = val(root, 'cognome'), nom = val(root, 'nome'), d = C.parseDate(val(root, 'data')), b = val(root, 'belfiore');
+      if (!C.normName(cog)) return err(root, 'Inserisci il cognome.');
+      if (!C.normName(nom)) return err(root, 'Inserisci il nome.');
+      if (!d) return err(root, 'Inserisci una data di nascita valida.');
+      if (!b) return err(root, 'Scegli il comune (o lo Stato estero) di nascita dall\'elenco.');
+      var cf = C.calcolaCF({ cognome: cog, nome: nom, sesso: val(root, 'sesso'), data: d, belfiore: b });
+      show(root, big('Codice fiscale calcolato', '<span class="mono">' + cf + '</span>') +
+        rows([['Cognome', cf.slice(0, 3)], ['Nome', cf.slice(3, 6)], ['Anno, mese, giorno e sesso', cf.slice(6, 11)], ['Codice catastale del luogo', cf.slice(11, 15)], ['Carattere di controllo', cf[15]]]) +
+        '<p class="res-note">Il codice ufficiale è solo quello attribuito dall\'Agenzia delle Entrate: in caso di omocodia può differire.</p>');
+      return cf;
+    };
+  };
+  T.cfinverso = function (root, base) {
+    return function () {
+      var cf = String(val(root, 'cf') || '').toUpperCase().replace(/\s/g, '');
+      var r = C.decodificaCF(cf);
+      if (!r.valido) return err(root, r.errore === 'formato' ? 'Il codice deve avere 16 caratteri nel formato corretto.' : (r.errore === 'giorno' ? 'Il giorno di nascita nel codice non è valido.' : 'Il carattere di controllo non corrisponde (atteso: ' + r.atteso + ').'));
+      loadComuni(base).then(function (all) {
+        var matches = all.filter(function (c) { return c[0] === r.belfiore; }).sort(function (a, b) { return b[3] - a[3]; });
+        var luogo = matches.length ? matches.map(comuneLabel).slice(0, 3).join(' / ') : 'Codice ' + r.belfiore + ' non trovato';
+        var data = new Date(r.anno, r.mese - 1, r.giorno);
+        show(root, big('Data di nascita', esc(df.format(data))) + rows([
+          ['Sesso', r.sesso === 'F' ? 'Femmina' : 'Maschio'], ['Anno (alternativo)', r.anno + ' (oppure ' + r.annoAlternativo + ')'],
+          ['Luogo di nascita', esc(luogo)], ['Codice catastale', r.belfiore], ['Omocodia', r.omocodico ? 'Sì: il codice contiene lettere al posto di cifre' : 'No']]) +
+          '<p class="res-note">Il codice fiscale non contiene nome e cognome completi: solo 3 lettere ciascuno.</p>');
+      });
+      return true;
+    };
+  };
+  T.cfverifica = function (root) {
+    return function () {
+      var cf = String(val(root, 'cf') || '').toUpperCase().replace(/\s/g, '');
+      var r = C.validaCF(cf);
+      if (r.valido) show(root, '<p class="res-ok">✔ Il codice fiscale <span class="mono">' + esc(cf) + '</span> è formalmente corretto.</p>' + (r.omocodico ? '<p class="res-note">Si tratta di un codice omocodico (versione base: <span class="mono">' + r.base + '</span>).</p>' : '') + '<p class="res-note">La verifica controlla struttura e carattere di controllo; non conferma che il codice sia stato attribuito a una persona.</p>');
+      else show(root, '<p class="res-error" role="alert">✘ Codice non valido: ' + esc(r.errore === 'formato' ? 'struttura errata (servono 16 caratteri nel formato corretto)' : r.errore === 'giorno' ? 'giorno di nascita non valido' : 'il carattere di controllo dovrebbe essere ' + r.atteso) + '.</p>');
+      return r.valido;
+    };
+  };
+
+  /* ---- Lavoro ---- */
+  T.stipendio = function (root) {
+    return function () {
+      var ral = num(root, 'ral');
+      if (!(ral > 0)) return err(root, 'Inserisci la RAL (retribuzione annua lorda).');
+      var r = C.stipendioNetto({ ral: ral, mensilita: +val(root, 'mensilita'), addReg: numRaw(root, 'addreg'), addCom: numRaw(root, 'addcom'), indeterminato: val(root, 'contratto') !== 'det' });
+      show(root, big('Stipendio netto mensile stimato', eur(r.nettoMensile)) + rows([
+        ['RAL', eur(ral)], ['Contributi INPS (9,19%)', '− ' + eur(r.contributi)], ['Reddito imponibile IRPEF', eur(r.imponibile)],
+        ['IRPEF lorda (23% / 33% / 43%)', eur(r.irpefLorda)], ['Detrazioni lavoro dipendente', '− ' + eur(r.detrazioni)],
+        ['Ulteriore detrazione (cuneo fiscale)', '− ' + eur(r.ulterioreDetrazione)], ['IRPEF netta', eur(r.irpefNetta)],
+        ['Addizionali regionale + comunale', '− ' + eur(r.addizionali)], ['Somma esente (cuneo fiscale)', '+ ' + eur(r.sommaEsente)],
+        ['Trattamento integrativo', '+ ' + eur(r.trattamentoIntegrativo)], ['Netto annuo', eur(r.nettoAnnuo), true]]) +
+        '<p class="res-note">Stima per lavoratore dipendente senza familiari a carico, anno intero. La busta paga reale può differire.</p>');
+      return true;
+    };
+  };
+  T.pensione = function (root) {
+    return function () {
+      var l = num(root, 'lordo'), tipo = val(root, 'tipo');
+      if (!(l > 0)) return err(root, 'Inserisci l\'importo lordo della pensione.');
+      var annuo = tipo === 'mensile' ? l * 13 : l;
+      var r = C.pensioneNetta({ lordoAnnuo: annuo, addReg: numRaw(root, 'addreg'), addCom: numRaw(root, 'addcom') });
+      show(root, big('Pensione netta mensile stimata', eur(r.nettoMensile)) + rows([
+        ['Lordo annuo (13 mensilità)', eur(annuo)], ['IRPEF lorda', eur(r.irpefLorda)], ['Detrazione per redditi di pensione', '− ' + eur(r.detrazioni)],
+        ['IRPEF netta', eur(r.irpefNetta)], ['Addizionali', '− ' + eur(r.addizionali)], ['Netto annuo', eur(r.nettoAnnuo), true]]) +
+        '<p class="res-note">Stima per pensionato con solo reddito di pensione e nessun familiare a carico.</p>');
+      return true;
+    };
+  };
+  T.tfr = function (root) {
+    return function () {
+      var ral = num(root, 'ral'), anni = numRaw(root, 'anni'), riv = numRaw(root, 'riv');
+      if (!(ral > 0)) return err(root, 'Inserisci la retribuzione annua lorda.');
+      if (!(anni >= 1)) return err(root, 'Inserisci almeno 1 anno di servizio.');
+      var r = C.tfr({ ral: ral, anni: anni, rivalutazione: isNaN(riv) ? 0 : riv });
+      show(root, big('TFR lordo maturato', eur(r.tfrLordo)) + rows([['Quota annua (RAL ÷ 13,5 − 0,50%)', eur(r.quotaAnnua)], ['Quote accantonate', eur(r.quoteAccantonate)], ['Rivalutazione stimata', eur(r.rivalutazione)], ['TFR lordo', eur(r.tfrLordo), true]]) +
+        '<p class="res-note">Il TFR viene poi tassato con tassazione separata: l\'importo netto sarà più basso.</p>');
+      return true;
+    };
+  };
+  T.tredicesima = function (root) {
+    return function () {
+      var m = num(root, 'mensile'), mesi = numRaw(root, 'mesi');
+      if (!(m > 0)) return err(root, 'Inserisci la retribuzione mensile lorda.');
+      if (!(mesi >= 0 && mesi <= 12)) return err(root, 'I mesi lavorati vanno da 0 a 12.');
+      var t = C.tredicesima(m, mesi);
+      show(root, big('Tredicesima lorda', eur(t)) + rows([['Retribuzione mensile lorda', eur(m)], ['Mesi lavorati nell\'anno', nf0.format(mesi)], ['Formula', eur(m) + ' × ' + mesi + ' ÷ 12']]) +
+        '<p class="res-note">Importo lordo: sulla tredicesima si applicano contributi e IRPEF, ma non le detrazioni mensili.</p>');
+      return true;
+    };
+  };
+  T.naspi = function (root) {
+    return function () {
+      var rm = num(root, 'retribuzione'), sett = numRaw(root, 'settimane');
+      if (!(rm > 0)) return err(root, 'Inserisci la retribuzione media mensile lorda.');
+      if (!(sett >= 13)) return err(root, 'Servono almeno 13 settimane di contribuzione negli ultimi 4 anni.');
+      var r = C.naspi({ retribuzioneMedia: rm, settimane: sett, over55: val(root, 'over55') });
+      var tab = '<details class="res-details"><summary>Importo mese per mese</summary><table class="res-table"><thead><tr><th>Mese</th><th>Importo lordo</th></tr></thead><tbody>' + r.piano.map(function (v, i) { return '<tr><td>' + (i + 1) + '°</td><td>' + eur(v) + '</td></tr>'; }).join('') + '</tbody></table></details>';
+      show(root, big('NASpI lorda iniziale', eur(r.importoIniziale) + ' / mese') + rows([['Durata', r.durataSettimane + ' settimane (circa ' + r.mesi + ' mesi)'], ['Riduzione 3% al mese da', val(root, 'over55') ? '8° mese' : '6° mese'], ['Totale lordo stimato', eur(r.totale), true]]) + tab +
+        '<p class="res-note">Valori 2026: soglia 1.456,72 € e massimale 1.584,70 € (circolare INPS n. 4/2026).</p>');
+      return true;
+    };
+  };
+
+  /* ---- Fisco e diritto ---- */
+  T.iva = function (root) {
+    return function () {
+      var v = num(root, 'importo'), al = +val(root, 'aliquota'), modo = val(root, 'modo');
+      if (!(v >= 0) || isNaN(v)) return err(root, 'Inserisci un importo.');
+      var r = modo === 'scorporo' ? C.scorporoIva(v, al) : C.iva(v, al);
+      show(root, big(modo === 'scorporo' ? 'Imponibile (senza IVA)' : 'Totale IVA inclusa', eur(modo === 'scorporo' ? r.imponibile : r.totale)) + rows([['Imponibile', eur(r.imponibile)], ['IVA al ' + al + '%', eur(r.iva)], ['Totale', eur(r.totale), true]]));
+      return true;
+    };
+  };
+  T.interessi = function (root) {
+    return function () {
+      var cap = num(root, 'capitale'), da = C.parseDate(val(root, 'dal')), a = C.parseDate(val(root, 'al'));
+      if (!(cap > 0)) return err(root, 'Inserisci il capitale.');
+      if (!da || !a) return err(root, 'Inserisci entrambe le date.');
+      if (a <= da) return err(root, 'La data finale deve essere successiva a quella iniziale.');
+      if (da < C.parseDate('1990-12-16')) return err(root, 'Il calcolo parte dal 16/12/1990.');
+      var r = C.interessiLegali(cap, da, a);
+      var tab = '<table class="res-table"><thead><tr><th>Periodo</th><th>Giorni</th><th>Tasso</th><th>Interessi</th></tr></thead><tbody>' + r.periodi.map(function (p) { return '<tr><td>' + p.dal.split('-').reverse().join('/') + ' – ' + p.al.split('-').reverse().join('/') + '</td><td>' + p.giorni + '</td><td>' + nfp.format(p.tasso) + '%</td><td>' + eur(p.interessi) + '</td></tr>'; }).join('') + '</tbody></table>';
+      show(root, big('Interessi legali', eur(r.totale)) + rows([['Capitale', eur(cap)], ['Capitale + interessi', eur(r.montante), true]]) + tab);
+      return true;
+    };
+  };
+  T.termini = function (root) {
+    return function () {
+      var d = C.parseDate(val(root, 'data')), g = numRaw(root, 'giorni');
+      if (!d) return err(root, 'Inserisci la data di partenza.');
+      if (!(g >= 1)) return err(root, 'Inserisci il numero di giorni del termine.');
+      var r = C.terminiProcessuali({ data: d, giorni: g, aRitroso: val(root, 'verso') === 'indietro', sospensione: val(root, 'sospensione') });
+      show(root, big('Scadenza del termine', esc(df.format(r.scadenza))) + rows([
+        ['Data di partenza', esc(df.format(d))], ['Giorni del termine', nf0.format(g) + (val(root, 'verso') === 'indietro' ? ' (a ritroso)' : '')],
+        ['Giorni di sospensione feriale saltati', nf0.format(r.giorniSospensione)], ['Data calcolata', esc(df.format(r.calcolata))],
+        ['Spostamento per sabato/festivo', r.giorniSpostamento ? nf0.format(r.giorniSpostamento) + ' giorni' : 'Nessuno']]) +
+        '<p class="res-note">Verifica sempre il termine sul codice di rito e sulla giurisprudenza aggiornata: lo strumento non sostituisce il parere di un avvocato.</p>');
+      return true;
+    };
+  };
+  T.contributo = function (root) {
+    function sync() { var ind = val(root, 'indeterminabile'); root.querySelector('[name="valore"]').disabled = ind; root.querySelector('.gdp-wrap').hidden = !ind; }
+    root.querySelector('[name="indeterminabile"]').addEventListener('change', sync); sync();
+    return function () {
+      var ind = val(root, 'indeterminabile'), v = num(root, 'valore');
+      if (!ind && !(v > 0)) return err(root, 'Inserisci il valore della causa oppure seleziona "valore indeterminabile".');
+      var r = C.contributoUnificato({ valore: v, indeterminabile: ind, giudiceDiPace: val(root, 'gdp'), grado: val(root, 'grado') });
+      show(root, big('Contributo unificato', eur(r.importo)) + rows([['Importo base (primo grado)', eur(r.base)], ['Grado di giudizio', { primo: 'Primo grado', appello: 'Appello (+50%)', cassazione: 'Cassazione (×2)' }[val(root, 'grado')]]]) +
+        '<p class="res-note">Scaglioni dell\'art. 13, comma 1, DPR 115/2002 per il processo civile. Procedimenti speciali, lavoro, famiglia, tributario e amministrativo hanno regole proprie.</p>');
+      return true;
+    };
+  };
+
+  /* ---- Date e matematica ---- */
+  T.giorni = function (root) {
+    return function () {
+      var a = C.parseDate(val(root, 'da')), b = C.parseDate(val(root, 'a'));
+      if (!a || !b) return err(root, 'Inserisci entrambe le date.');
+      var r = C.giorniTraDate(a, b, val(root, 'inclusivo'));
+      show(root, big('Giorni tra le due date', nf0.format(Math.abs(r.giorni)) + ' giorni') + rows([
+        ['In settimane', nf0.format(r.settimane) + ' settimane e ' + r.giorniResto + ' giorni'], ['In anni, mesi e giorni', r.anni + ' anni, ' + r.mesi + ' mesi, ' + r.giorniAMG + ' giorni'],
+        ['Giorni lavorativi (lun–ven, festivi esclusi)', nf0.format(r.lavorativi)]]));
+      return true;
+    };
+  };
+  T.percentuale = function (root) {
+    return function () {
+      var modo = val(root, 'modo'), a = numRaw(root, 'a'), b = numRaw(root, 'b'), r, label, f;
+      if (isNaN(a) || isNaN(b)) return err(root, 'Inserisci entrambi i valori.');
+      if (modo === 'di') { r = C.percentDi(a, b); label = a + '% di ' + b; f = nfp.format(r); }
+      else if (modo === 'quale') { r = C.qualePercentuale(a, b); label = a + ' rispetto a ' + b; f = nfp.format(r) + '%'; }
+      else if (modo === 'var') { r = C.variazione(a, b); label = 'Variazione da ' + a + ' a ' + b; f = (r > 0 ? '+' : '') + nfp.format(r) + '%'; }
+      else if (modo === 'piu') { r = b * (1 + a / 100); label = b + ' + ' + a + '%'; f = nfp.format(r); }
+      else { r = b * (1 - a / 100); label = b + ' − ' + a + '%'; f = nfp.format(r); }
+      if (!isFinite(r)) return err(root, 'Il calcolo non è possibile con un valore pari a zero.');
+      show(root, big(label, f));
+      return true;
+    };
+  };
+  T.sconto = function (root) {
+    return function () {
+      var p = num(root, 'prezzo'), s = numRaw(root, 'sconto');
+      if (!(p > 0)) return err(root, 'Inserisci il prezzo di partenza.');
+      if (!(s >= 0 && s <= 100)) return err(root, 'Lo sconto va da 0 a 100%.');
+      var r = C.sconto(p, s);
+      show(root, big('Prezzo scontato', eur(r.finale)) + rows([['Prezzo iniziale', eur(p)], ['Sconto ' + nfp.format(s) + '%', '− ' + eur(r.risparmio)], ['Prezzo finale', eur(r.finale), true]]));
+      return true;
+    };
+  };
+
+  /* ---- generic wiring ---- */
+  function init() {
+    var base = document.documentElement.dataset.base || './';
+    document.querySelectorAll('[data-tool]').forEach(function (root) {
+      var name = root.dataset.tool; if (!T[name]) return;
+      var run = T[name](root, base);
+      var form = root.querySelector('form');
+      if (!form) return;
+      form.addEventListener('submit', function (e) { e.preventDefault(); var ok = run(); if (ok) saveState(root); });
+      var reset = root.querySelector('.btn-reset');
+      if (reset) reset.addEventListener('click', function () { form.reset(); var out = $(root, '.result'); out.hidden = true; out.innerHTML = ''; history.replaceState(null, '', location.pathname); form.dispatchEvent(new Event('reset-done')); });
+      var copy = root.querySelector('.btn-copy');
+      if (copy) copy.addEventListener('click', function () {
+        var out = $(root, '.result'); if (out.hidden) return;
+        navigator.clipboard && navigator.clipboard.writeText(out.innerText.trim()).then(function () { copy.textContent = 'Copiato!'; setTimeout(function () { copy.textContent = 'Copia risultato'; }, 1500); });
+      });
+      var share = root.querySelector('.btn-share');
+      if (share) share.addEventListener('click', function () {
+        navigator.clipboard && navigator.clipboard.writeText(location.href).then(function () { share.textContent = 'Link copiato!'; setTimeout(function () { share.textContent = 'Condividi'; }, 1500); });
+      });
+      if (loadState(root)) setTimeout(function () { run() && 0; }, 0);
+      root.querySelectorAll('.example-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var data = JSON.parse(b.dataset.example);
+          Object.keys(data).forEach(function (k) { var el = root.querySelector('[name="' + k + '"]'); if (!el) return; if (el.type === 'checkbox') el.checked = !!data[k]; else if (el.type === 'radio') { var rr = root.querySelector('[name="' + k + '"][value="' + data[k] + '"]'); if (rr) rr.checked = true; } else el.value = data[k]; });
+          form.requestSubmit();
+        });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

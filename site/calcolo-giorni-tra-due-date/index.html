@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcolo Giorni tra Due Date (anche lavorativi)</title>
+<meta name="description" content="Calcola quanti giorni ci sono tra due date, in settimane, mesi e anni, e quanti sono i giorni lavorativi escludendo weekend e festività italiane.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://www.example.it/calcolo-giorni-tra-due-date/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="CalcoloFacile">
+<meta property="og:title" content="Calcolo Giorni tra Due Date (anche lavorativi)">
+<meta property="og:description" content="Calcola quanti giorni ci sono tra due date, in settimane, mesi e anni, e quanti sono i giorni lavorativi escludendo weekend e festività italiane.">
+<meta property="og:url" content="https://www.example.it/calcolo-giorni-tra-due-date/">
+<meta property="og:image" content="https://www.example.it/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/site-config.js"></script>
+<script src="../assets/js/consent.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calcolo dei giorni tra due date","url":"https://www.example.it/calcolo-giorni-tra-due-date/","description":"Calcola quanti giorni ci sono tra due date, in settimane, mesi e anni, e quanti sono i giorni lavorativi escludendo weekend e festività italiane.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"it-IT","isAccessibleForFree":true,"dateModified":"2026-12-12","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"CalcoloFacile","url":"https://www.example.it/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.example.it/"},{"@type":"ListItem","position":2,"name":"Date e Matematica","item":"https://www.example.it/date-e-matematica/"},{"@type":"ListItem","position":3,"name":"Calcolo dei giorni tra due date","item":"https://www.example.it/calcolo-giorni-tra-due-date/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quanti giorni ci sono in un anno?","acceptedAnswer":{"@type":"Answer","text":"Un anno ha 365 giorni, mentre un anno bisestile, come il 2028, ne ha 366."}},{"@type":"Question","name":"Come si calcolano i giorni lavorativi tra due date?","acceptedAnswer":{"@type":"Answer","text":"I giorni lavorativi tra due date si calcolano contando i giorni dal lunedì al venerdì e togliendo le festività nazionali che cadono nel periodo."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site"><div class="wrap">
+<a class="logo" href="../"><span aria-hidden="true">=</span>CalcoloFacile</a>
+<nav class="main" aria-label="Menu principale"><ul><li><a href="../codice-fiscale/">Codice Fiscale</a></li><li><a href="../lavoro-e-pensioni/">Lavoro e Pensioni</a></li><li><a href="../fisco-e-diritto/">Fisco e Diritto</a></li><li><a href="../date-e-matematica/" aria-current="page">Date e Matematica</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<nav class="crumbs" aria-label="Percorso"><ol><li><a href="../">Home</a></li><li><a href="../date-e-matematica/">Date e Matematica</a></li><li aria-current="page">Calcolo dei giorni tra due date</li></ol></nav>
+<h1>Calcolo dei giorni tra due date</h1>
+<p class="lead">Scegli due date per sapere quanti giorni le separano, la differenza in anni, mesi e giorni e quanti giorni lavorativi ci sono nel periodo.</p>
+<div class="layout"><div>
+<section class="tool" data-tool="giorni" aria-label="Calcolatore">
+<form novalidate><div class="field"><label for="f-da">Data iniziale</label><input id="f-da" name="da" type="date"></div><div class="field"><label for="f-a">Data finale</label><input id="f-a" name="a" type="date"></div><div class="field check"><label><input type="checkbox" name="inclusivo"> Includi anche il giorno finale nel conteggio</label></div><div class="actions"><button class="btn" type="submit">Calcola</button><button type="button" class="btn ghost btn-reset">Azzera</button></div></form>
+<div class="result" aria-live="polite" hidden></div>
+<div class="tool-extra"><button type="button" class="btn ghost small example-btn" data-example="{&quot;da&quot;: &quot;2026-01-01&quot;, &quot;a&quot;: &quot;2026-12-31&quot;, &quot;inclusivo&quot;: true}">Prova con un esempio</button><button type="button" class="btn ghost small btn-copy">Copia risultato</button><button type="button" class="btn ghost small btn-share">Condividi</button></div>
+</section>
+<p class="meta">Esempio: Dal 1° gennaio al 31 dicembre 2026, giorno finale incluso → 365 giorni. Il calcolo avviene nel tuo browser: nessun dato viene inviato.</p>
+<div class="ad-slot" data-ad-slot=""></div>
+<article class="content">
+<nav class="toc" aria-label="In questa pagina"><strong>In questa pagina</strong><ol><li><a href="#come-vengono-contati-i-giorni">Come vengono contati i giorni</a></li><li><a href="#giorni-lavorativi-e-festivita-italiane">Giorni lavorativi e festività italiane</a></li><li><a href="#faq">Domande frequenti</a></li></ol></nav>
+<section id="come-vengono-contati-i-giorni"><h2>Come vengono contati i giorni</h2><p>Il calcolatore conta i giorni di calendario che separano le due date. Per impostazione predefinita il giorno iniziale non si conta e quello finale sì, come in un normale intervallo: dal 1° al 2 gennaio passa un giorno. Se ti serve contare entrambi gli estremi, per esempio per un periodo di ferie o di contratto, attiva l'opzione «Includi anche il giorno finale».</p><p>Gli anni bisestili sono gestiti automaticamente: il 2028 avrà 366 giorni.</p></section><section id="giorni-lavorativi-e-festivita-italiane"><h2>Giorni lavorativi e festività italiane</h2><p>I giorni lavorativi sono calcolati dal lunedì al venerdì, escludendo le festività nazionali: 1° e 6 gennaio, Pasqua e Lunedì dell'Angelo, 25 aprile, 1° maggio, 2 giugno, 15 agosto, 1° novembre, 8, 25 e 26 dicembre e, dal 2026, il 4 ottobre (festa di San Francesco d'Assisi, L. 151/2025). Le feste dei santi patroni locali non sono incluse, perché variano da comune a comune.</p></section>
+
+<section class="faq" id="faq"><h2>Domande frequenti</h2><details><summary><h3>Quanti giorni ci sono in un anno?</h3></summary><p>Un anno ha 365 giorni, mentre un anno bisestile, come il 2028, ne ha 366.</p></details><details><summary><h3>Come si calcolano i giorni lavorativi tra due date?</h3></summary><p>I giorni lavorativi tra due date si calcolano contando i giorni dal lunedì al venerdì e togliendo le festività nazionali che cadono nel periodo.</p></details></section>
+<section id="fonti"><h2>Fonti e aggiornamento</h2><ul><li>Legge 27 maggio 1949, n. 260 e successive modifiche (festività nazionali)</li><li>Legge 151/2025</li></ul><p class="meta">Valori e regole verificati il 12 dicembre 2026.</p></section>
+</article></div>
+<aside class="side"><div class="box"><h2>Altri strumenti: Date e Matematica</h2><ul><li><a href="../calcolo-percentuale/">Calcolo della percentuale</a></li><li><a href="../calcolo-sconto/">Calcolo dello sconto percentuale</a></li><li><a href="../date-e-matematica/">Tutti gli strumenti Date e Matematica →</a></li></ul></div><div class="box"><h2>Potrebbero servirti</h2><ul><li><a href="../calcolo-termini-processuali/">Calcolo dei termini processuali</a></li></ul></div><div class="ad-slot" data-ad-slot=""></div></aside></div>
+</main>
+<footer class="site"><div class="wrap">
+<div class="cols"><div><h2>Codice Fiscale</h2><ul><li><a href="../calcolo-codice-fiscale/">Calcolo del codice fiscale online</a></li><li><a href="../codice-fiscale-inverso/">Codice fiscale inverso</a></li><li><a href="../verifica-codice-fiscale/">Verifica del codice fiscale online</a></li></ul></div><div><h2>Lavoro e Pensioni</h2><ul><li><a href="../calcolo-stipendio-netto/">Calcolo dello stipendio netto 2026 dalla RAL</a></li><li><a href="../calcolo-pensione-netta/">Calcolo della pensione netta dal lordo</a></li><li><a href="../calcolo-tfr/">Calcolo del TFR maturato</a></li><li><a href="../calcolo-tredicesima/">Calcolo della tredicesima</a></li><li><a href="../calcolo-naspi/">Calcolo della NASpI 2026</a></li></ul></div><div><h2>Fisco e Diritto</h2><ul><li><a href="../calcolo-iva/">Calcolo IVA e scorporo</a></li><li><a href="../calcolo-interessi-legali/">Calcolo degli interessi legali</a></li><li><a href="../calcolo-termini-processuali/">Calcolo dei termini processuali</a></li><li><a href="../calcolo-contributo-unificato/">Calcolo del contributo unificato</a></li></ul></div><div><h2>Date e Matematica</h2><ul><li><a href="../calcolo-giorni-tra-due-date/">Calcolo dei giorni tra due date</a></li><li><a href="../calcolo-percentuale/">Calcolo della percentuale</a></li><li><a href="../calcolo-sconto/">Calcolo dello sconto percentuale</a></li></ul></div>
+<div><h2>CalcoloFacile</h2><ul>
+<li><a href="../chi-siamo/">Chi siamo</a></li>
+<li><a href="../contatti/">Contatti</a></li>
+<li><a href="../privacy-policy/">Privacy policy</a></li>
+<li><a href="../cookie-policy/">Cookie policy</a></li>
+<li><a href="../termini-e-condizioni/">Termini e condizioni</a></li>
+<li><a href="../disclaimer/">Disclaimer</a></li>
+<li><button type="button" class="linkbtn" data-open-cookies>Preferenze cookie</button></li>
+<li data-dns hidden><button type="button" class="linkbtn" data-open-cookies>Do Not Sell or Share My Personal Information</button></li>
+</ul></div></div>
+<p>© 2026 CalcoloFacile. I risultati dei calcolatori sono stime a scopo informativo e non sostituiscono la consulenza di un professionista.</p>
+</div></footer>
+<script src="../assets/js/calc-core.js" defer></script>
+<script src="../assets/js/tools.js" defer></script>
+</body>
+</html>
