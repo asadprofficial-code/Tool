@@ -41,6 +41,12 @@ SOURCES = {
     "calcolo-giorni-tra-due-date": ["Legge 27 maggio 1949, n. 260 e successive modifiche (festività nazionali)", "Legge 151/2025"],
     "calcolo-percentuale": [], "calcolo-sconto": [],
 }
+from content_p3 import EXTRA_SOURCES  # noqa: E402
+for _k, _v in EXTRA_SOURCES.items():
+    SOURCES[_k] = SOURCES.get(_k, []) + _v
+    SOURCES[_k] = [s.replace(" – ", ": ").replace("–", "-") for s in SOURCES[_k]]
+for _k in ("calcolo-stipendio-netto", "calcolo-interessi-legali", "calcolo-giorni-tra-due-date"):
+    SOURCES[_k] = [s.replace(" – ", ": ").replace("–", "-") for s in SOURCES[_k]]
 APP_CAT = {"codice-fiscale": "UtilitiesApplication", "lavoro-e-pensioni": "FinanceApplication", "fisco-e-diritto": "FinanceApplication", "date-e-matematica": "UtilitiesApplication"}
 
 

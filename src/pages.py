@@ -421,3 +421,28 @@ PAGES["calcolo-sconto"]["faqs"].append(UPDATES_SCONTO_FAQ)
 from content_p2 import UPDATES2  # noqa: E402
 for _slug, _upd in UPDATES2.items():
     PAGES[_slug].update(_upd)
+# ---- batch 3 (Dec 2026): keyword map fixes for the 7 priority pages
+from content_p3 import UPDATES3  # noqa: E402
+for _slug, _upd in UPDATES3.items():
+    _p = PAGES[_slug]
+    _upd = dict(_upd)
+    _rep = _upd.pop("replace_sections", {})
+    _add = _upd.pop("add_sections", [])
+    _faq = _upd.pop("add_faqs", [])
+    _p.update(_upd)
+    _p["sections"] = [(_rep[h] if h in _rep else (h, b)) for h, b in _p["sections"]] + list(_add)
+    _p["faqs"] = [f for f in _p["faqs"] if not f[0].startswith("Qual è il tasso di interesse legale nel 2026")] + list(_faq)
+
+# No dashes in the batch 3 pages (Asad's style rule): numeric ranges get a hyphen, prose dashes a colon.
+import re as _re  # noqa: E402
+def _nodash(s):
+    s = _re.sub(r"(\d) – (\d)", r"\1 a \2", s)
+    s = _re.sub(r"(\d)–(\d)", r"\1-\2", s)
+    return s.replace(" – ", ": ").replace("–", "-").replace("—", ",")
+for _slug in UPDATES3:
+    _p = PAGES[_slug]
+    for _k in ("lead", "desc", "title", "h1", "form", "example_text"):
+        if isinstance(_p.get(_k), str):
+            _p[_k] = _nodash(_p[_k])
+    _p["sections"] = [(_nodash(h), _nodash(b)) for h, b in _p["sections"]]
+    _p["faqs"] = [(_nodash(q), _nodash(a)) for q, a in _p["faqs"]]

@@ -82,5 +82,7 @@ eq('calc prec', C.valuta('2+3*4'), 14); eq('calc par', C.valuta('(2+3)×4'), 20)
 eq('calc perc', C.valuta('50%*200'), 100); eq('calc sqrt sq', C.valuta('√16+2²'), 8); eq('calc dec', C.valuta('0,1+0,2'), 0.3);
 let err = ''; try { C.valuta('1/0'); } catch (e) { err = e.message; } eq('calc div0', err, 'Divisione per zero');
 err = ''; try { C.valuta('alert(1)'); } catch (e) { err = 'x'; } eq('calc inject', err, 'x');
+eq('interessi 2027 al 3,4%', C.interessiLegali(10000, D('2027-01-01'), D('2027-12-31')).totale, 339.07);
+eq('interessi a cavallo 2025-2027', C.interessiLegali(5000, D('2025-06-01'), D('2027-06-01')).totale, 208.96);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
