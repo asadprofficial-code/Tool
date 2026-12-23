@@ -68,6 +68,18 @@ eq('parcella gdp 3000', C.parcellaAvvocato({ tipo: 'gdp', valore: 3000 }).compen
 eq('parcella gdp 20000', C.parcellaAvvocato({ tipo: 'gdp', valore: 20000 }).compenso, 2090);
 eq('parcella stragiud 10000', C.parcellaAvvocato({ tipo: 'stragiudiziale', valore: 10000 }).compenso, 1985);
 eq('parcella oltre', C.parcellaAvvocato({ tipo: 'gdp', valore: 30000 }).errore, 'oltre');
+// Proporzione, ore, interesse composto
+eq('prop d', C.proporzione(3, 6, 5, null).valore, 10); eq('prop a', C.proporzione(null, 6, 5, 10).valore, 3);
+eq('prop b', C.proporzione(3, null, 5, 10).valore, 6); eq('prop c', C.proporzione(3, 6, null, 10).valore, 5);
+eq('prop due incognite', C.proporzione(3, null, null, 10).errore, 'uno');
+eq('ore 9-18 pausa 60', C.oreTraOrari('9:00', '18:00', 60).ore, '8:00'); eq('ore decimali', C.oreTraOrari('8:30', '17:15', 45).decimali, 8);
+eq('ore notte', C.oreTraOrari('22:00', '6:00', 0).ore, '8:00');
+eq('somma ore', C.sommaOre(['7:30', '8:15', '6:45', '']).ore, '22:30'); eq('somma ore dec', C.sommaOre(['1:30', '2:45']).decimali, 4.25);
+eq('minuti 1,5 invalid', isNaN(C.minuti('1:75')), true);
+eq('composto annuo', C.interesseComposto({ capitale: 10000, tasso: 5, anni: 10, periodi: 1 }).montante, 16288.95);
+eq('composto mensile', C.interesseComposto({ capitale: 10000, tasso: 5, anni: 10, periodi: 12 }).montante, 16470.09);
+eq('composto versamenti', C.interesseComposto({ capitale: 0, tasso: 5, anni: 3, periodi: 1, versamento: 1000 }).montante, 3152.5);
+eq('tasso effettivo', C.interesseComposto({ capitale: 1, tasso: 5, anni: 1, periodi: 12 }).tassoEffettivo, 5.12);
 // Scorporo IVA
 eq('scorporo 22', C.scorporoIva(122, 22).imponibile, 100); eq('scorporo 10', C.scorporoIva(55, 10).iva, 5); eq('scorporo 4', C.scorporoIva(1040, 4).imponibile, 1000);
 // Percentuale / sconto

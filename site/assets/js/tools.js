@@ -288,6 +288,50 @@
       return true;
     };
   };
+  T.proporzione = function (root) {
+    return function () {
+      var a = numRaw(root, 'a'), b = numRaw(root, 'b'), c = numRaw(root, 'c'), d = numRaw(root, 'd');
+      var r = C.proporzione(isNaN(a) ? null : a, isNaN(b) ? null : b, isNaN(c) ? null : c, isNaN(d) ? null : d);
+      if (r.errore === 'uno') return err(root, 'Compila tre termini e lascia vuoto quello da trovare.');
+      if (r.errore === 'zero') return err(root, 'Con questi valori la proporzione richiede una divisione per zero.');
+      var v = { a: a, b: b, c: c, d: d }; v[r.incognita] = r.valore;
+      var f = function (x) { return nfp.format(x); };
+      show(root, big('Termine incognito (' + r.incognita + ')', esc(f(r.valore))) + '<p class="res-note">' + esc(f(v.a) + ' : ' + f(v.b) + ' = ' + f(v.c) + ' : ' + f(v.d)) + '</p>' +
+        rows([['Prodotto dei medi (b × c)', esc(f(v.b * v.c))], ['Prodotto degli estremi (a × d)', esc(f(v.a * v.d))]]));
+      return true;
+    };
+  };
+  T.ore = function (root) {
+    return function () {
+      if (val(root, 'modo') === 'somma') {
+        var s = C.sommaOre(String(val(root, 'elenco') || '').split(/\n/));
+        if (s.errore) return err(root, 'Controlla la riga ' + s.riga + ': scrivi le durate come 7:30 oppure 7.');
+        if (!s.righe) return err(root, 'Scrivi almeno una durata, una per riga.');
+        show(root, big('Totale ore', esc(s.ore)) + rows([['Righe sommate', nf0.format(s.righe)], ['Totale in minuti', nf0.format(s.minuti)], ['Totale in ore decimali', esc(nfp.format(s.decimali))]]));
+        return true;
+      }
+      var r = C.oreTraOrari(val(root, 'inizio'), val(root, 'fine'), num(root, 'pausa') || 0);
+      if (r.errore === 'orario') return err(root, 'Inserisci orario di inizio e di fine, per esempio 9:00 e 18:00.');
+      if (r.errore === 'pausa') return err(root, 'La pausa è più lunga del tempo tra i due orari.');
+      show(root, big('Ore lavorate', esc(r.ore)) + rows([['Totale in minuti', nf0.format(r.minuti)], ['Totale in ore decimali', esc(nfp.format(r.decimali))]]) +
+        (r.oltreMezzanotte ? '<p class="res-note">Il turno supera la mezzanotte: la fine è stata contata il giorno dopo.</p>' : ''));
+      return true;
+    };
+  };
+  T.composto = function (root) {
+    return function () {
+      var cap = num(root, 'capitale'), tasso = numRaw(root, 'tasso'), anni = numRaw(root, 'anni'), per = +val(root, 'periodi'), vers = num(root, 'versamento');
+      if (!(cap >= 0) || isNaN(cap)) cap = 0; if (!(vers >= 0) || isNaN(vers)) vers = 0;
+      if (!(cap > 0) && !(vers > 0)) return err(root, 'Inserisci il capitale iniziale o un versamento annuo.');
+      if (isNaN(tasso)) return err(root, 'Inserisci il tasso di interesse annuo.');
+      if (!(anni >= 1) || anni > 100) return err(root, 'Inserisci un numero di anni tra 1 e 100.');
+      var r = C.interesseComposto({ capitale: cap, tasso: tasso, anni: anni, periodi: per, versamento: vers });
+      var tab = '<details class="res-details"><summary>Anno per anno</summary><table class="res-table"><thead><tr><th>Anno</th><th>Versato</th><th>Interessi</th><th>Montante</th></tr></thead><tbody>' + r.piano.map(function (p) { return '<tr><td>' + p.anno + '</td><td>' + eur(p.versato) + '</td><td>' + eur(p.interessi) + '</td><td>' + eur(p.montante || p.saldo) + '</td></tr>'; }).join('') + '</tbody></table></details>';
+      show(root, big('Montante finale', eur(r.montante)) + rows([['Totale versato', eur(r.versato)], ['Interessi maturati', eur(r.interessi), true], ['Tasso effettivo annuo', esc(nfp.format(r.tassoEffettivo)) + '%']]) + tab +
+        '<p class="res-note">Importi lordi, prima delle tasse sui rendimenti e dei costi. Non è una consulenza finanziaria.</p>');
+      return true;
+    };
+  };
   T.interessi = function (root) {
     return function () {
       var cap = num(root, 'capitale'), da = C.parseDate(val(root, 'dal')), a = C.parseDate(val(root, 'al'));

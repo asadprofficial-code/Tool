@@ -31,8 +31,11 @@
 ## Date e Matematica
 
 - [Calcolo giorni tra due date](https://www.example.it/calcolo-giorni-tra-due-date/): Calcolo giorni tra due date online: giorni di calendario, settimane, mesi e giorni lavorativi senza festivi. Gratis, con esempi e tabelle.
+- [Calcolo ore online](https://www.example.it/calcolo-ore/): Calcola le ore lavorate tra due orari con la pausa, anche di notte, oppure somma ore e minuti di più giorni. Risultato in ore e in ore decimali.
 - [Calcolo della percentuale online](https://www.example.it/calcolo-percentuale/): Calcola la percentuale di un numero, che percentuale è un valore su un altro, il totale, aumenti, sconti e variazioni percentuali. Gratis, con formule.
 - [Calcolo dello sconto percentuale](https://www.example.it/calcolo-sconto/): Calcola il prezzo scontato e il risparmio da prezzo e percentuale di sconto, anche con sconti successivi. Formule per trovare la percentuale e il prezzo originale.
+- [Calcolo proporzione online](https://www.example.it/calcolo-proporzione/): Calcolo proporzione online: inserisci tre termini e trova il quarto in un secondo. Formula, proprietà fondamentale, esempi e proporzioni con la x.
+- [Calcolo interesse composto online](https://www.example.it/calcolo-interesse-composto/): Calcola l'interesse composto su un capitale con capitalizzazione annuale, semestrale, trimestrale o mensile e versamenti annui. Anno per anno.
 
 ## Informazioni
 

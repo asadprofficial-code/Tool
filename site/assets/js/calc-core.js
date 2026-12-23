@@ -62,6 +62,41 @@
   C.scontoInverso = function (prezzo, finale) { return prezzo === 0 ? NaN : (prezzo - finale) / prezzo * 100; };
 
   /* ---------- IVA ---------- */
+  // Proporzione a : b = c : d, con un termine incognito (null).
+  C.proporzione = function (a, b, c, d) {
+    var n = [a, b, c, d].filter(function (x) { return x === null || isNaN(x); }).length;
+    if (n !== 1) return { errore: 'uno' };
+    if (a === null || isNaN(a)) return d === 0 ? { errore: 'zero' } : { incognita: 'a', valore: b * c / d };
+    if (b === null || isNaN(b)) return c === 0 ? { errore: 'zero' } : { incognita: 'b', valore: a * d / c };
+    if (c === null || isNaN(c)) return b === 0 ? { errore: 'zero' } : { incognita: 'c', valore: a * d / b };
+    return a === 0 ? { errore: 'zero' } : { incognita: 'd', valore: b * c / a };
+  };
+  // Ore: "hh:mm" in minuti e ritorno; differenza tra due orari anche oltre la mezzanotte.
+  C.minuti = function (s) {
+    var m = String(s || '').trim().match(/^(-)?(\d{1,4})(?:[:.,h](\d{1,2}))?$/);
+    if (!m) return NaN; var mm = m[3] ? +m[3] : 0; if (mm > 59) return NaN;
+    var t = +m[2] * 60 + mm; return m[1] ? -t : t;
+  };
+  C.hhmm = function (min) { var neg = min < 0; min = Math.abs(Math.round(min)); return (neg ? '-' : '') + Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0'); };
+  C.oreTraOrari = function (inizio, fine, pausa) {
+    var a = C.minuti(inizio), b = C.minuti(fine), p = +pausa || 0;
+    if (isNaN(a) || isNaN(b)) return { errore: 'orario' };
+    var diff = b - a; if (diff < 0) diff += 1440;
+    var netto = diff - p; if (netto < 0) return { errore: 'pausa' };
+    return { minuti: netto, ore: C.hhmm(netto), decimali: r2(netto / 60), oltreMezzanotte: b < a };
+  };
+  C.sommaOre = function (righe) {
+    var tot = 0, n = 0;
+    for (var i = 0; i < righe.length; i++) { var r = String(righe[i]).trim(); if (!r) continue; var m = C.minuti(r); if (isNaN(m)) return { errore: 'riga', riga: i + 1 }; tot += m; n++; }
+    return { minuti: tot, ore: C.hhmm(tot), decimali: r2(tot / 60), righe: n };
+  };
+  // Interesse composto: capitale C, tasso annuo r, anni t, n capitalizzazioni l'anno, versamento a fine anno A.
+  C.interesseComposto = function (o) {
+    var C0 = +o.capitale || 0, r = (+o.tasso || 0) / 100, t = Math.max(0, Math.floor(+o.anni || 0)), n = +o.periodi || 1, A = +o.versamento || 0;
+    var f = Math.pow(1 + r / n, n), saldo = C0, versato = C0, piano = [];
+    for (var y = 1; y <= t; y++) { saldo = saldo * f + A; versato += A; piano.push({ anno: y, saldo: r2(saldo), versato: r2(versato), interessi: r2(saldo - versato) }); }
+    return { montante: r2(saldo), versato: r2(versato), interessi: r2(saldo - versato), tassoEffettivo: r2((f - 1) * 10000) / 100, piano: piano };
+  };
   C.iva = function (imponibile, aliquota) { var i = imponibile * aliquota / 100; return { imponibile: r2(imponibile), iva: r2(i), totale: r2(imponibile + i) }; };
   C.scorporoIva = function (totale, aliquota) { var imp = totale / (1 + aliquota / 100); return { imponibile: r2(imp), iva: r2(totale - imp), totale: r2(totale) }; };
   // Fattura avvocato: compenso + spese generali (di norma 15%, art. 2 DM 55/2014) + CPA 4% (Cassa Forense)

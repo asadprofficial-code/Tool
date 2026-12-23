@@ -19,9 +19,9 @@ CATEGORIES = [
      "pages": ["calcolo-iva", "scorporo-iva", "calcolo-fattura-avvocato", "calcolo-parcella-avvocato", "calcolo-interessi-legali", "calcolo-termini-processuali", "calcolo-contributo-unificato"]},
     {"slug": "date-e-matematica", "name": "Date e Matematica",
      "title": "Calcolatori Date e Matematica: giorni, percentuali",
-     "desc": "Calcola i giorni tra due date (anche lavorativi), percentuali, variazioni percentuali e sconti in pochi secondi, con spiegazione delle formule.",
+     "desc": "Calcola giorni tra due date, ore lavorate, percentuali, sconti, proporzioni e interesse composto in pochi secondi, con spiegazione delle formule.",
      "intro": "Calcoli di tutti i giorni fatti bene: quanti giorni separano due date, quanto vale una percentuale, quanto si risparmia con uno sconto. Per i calcoli liberi c'è la calcolatrice online in homepage.",
-     "pages": ["calcolo-giorni-tra-due-date", "calcolo-percentuale", "calcolo-sconto"]},
+     "pages": ["calcolo-giorni-tra-due-date", "calcolo-ore", "calcolo-percentuale", "calcolo-sconto", "calcolo-proporzione", "calcolo-interesse-composto"]},
 ]
 
 # helper snippets for forms
@@ -414,6 +414,8 @@ from content_p4 import add_pages as _add_p4  # noqa: E402
 _add_p4(page, num_input, select, radios, checkbox)
 from content_p4 import add_parcella as _add_parc  # noqa: E402
 _add_parc(page, num_input, select, radios, checkbox)
+from content_p5 import add_pages5 as _add_p5  # noqa: E402
+_add_p5(page, num_input, select, radios, checkbox)
 ORDER = [s for c in CATEGORIES for s in c["pages"]]
 
 
