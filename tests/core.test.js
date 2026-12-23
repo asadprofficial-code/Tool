@@ -56,6 +56,18 @@ eq('fatt avv inversa netto', C.fatturaAvvocatoInversa({ importo: 1229.12, da: 'n
 eq('fatt avv inversa totale', C.fatturaAvvocatoInversa({ importo: 1459.12, da: 'totale', ritenuta: true }).compenso, 1000);
 eq('fatt avv inversa forf', C.fatturaAvvocatoInversa({ importo: 1198, da: 'totale', forfettario: true }).compenso, 1000);
 eq('fatt avv senza spese', C.fatturaAvvocato({ compenso: 1000, speseGenerali: false }).totale, 1268.8);
+// Parcella avvocato (D.M. 147/2022)
+eq('parcella trib 20000 medio', C.parcellaAvvocato({ tipo: 'tribunale', valore: 20000 }).compenso, 5077);
+eq('parcella trib 20000 min', C.parcellaAvvocato({ tipo: 'tribunale', valore: 20000, livello: 'minimo' }).compenso, 2538.5);
+eq('parcella trib 20000 max', C.parcellaAvvocato({ tipo: 'tribunale', valore: 20000, livello: 'massimo' }).compenso, 7615.5);
+eq('parcella trib 100000 senza istr', C.parcellaAvvocato({ tipo: 'tribunale', valore: 100000, fasi: { istruttoria: false } }).compenso, 8433);
+eq('parcella trib 1100 limite', C.parcellaAvvocato({ tipo: 'tribunale', valore: 1100 }).compenso, 662);
+eq('parcella trib 1100.01', C.parcellaAvvocato({ tipo: 'tribunale', valore: 1100.01 }).compenso, 2552);
+eq('parcella trib 500000', C.parcellaAvvocato({ tipo: 'tribunale', valore: 500000 }).compenso, 22457);
+eq('parcella gdp 3000', C.parcellaAvvocato({ tipo: 'gdp', valore: 3000 }).compenso, 1265);
+eq('parcella gdp 20000', C.parcellaAvvocato({ tipo: 'gdp', valore: 20000 }).compenso, 2090);
+eq('parcella stragiud 10000', C.parcellaAvvocato({ tipo: 'stragiudiziale', valore: 10000 }).compenso, 1985);
+eq('parcella oltre', C.parcellaAvvocato({ tipo: 'gdp', valore: 30000 }).errore, 'oltre');
 // Scorporo IVA
 eq('scorporo 22', C.scorporoIva(122, 22).imponibile, 100); eq('scorporo 10', C.scorporoIva(55, 10).iva, 5); eq('scorporo 4', C.scorporoIva(1040, 4).imponibile, 1000);
 // Percentuale / sconto

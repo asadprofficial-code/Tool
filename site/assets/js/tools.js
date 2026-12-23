@@ -266,6 +266,28 @@
       return true;
     };
   };
+  T.parcella = function (root) {
+    var NOMI = { studio: 'Fase di studio', introduttiva: 'Fase introduttiva', istruttoria: 'Fase istruttoria e/o di trattazione', decisionale: 'Fase decisionale', compenso: 'Compenso stragiudiziale' };
+    return function () {
+      var tipo = val(root, 'tipo'), v = num(root, 'valore'), liv = val(root, 'livello');
+      if (!(v > 0)) return err(root, 'Inserisci il valore della causa o della pratica.');
+      var fasi = {}; C.FASI.forEach(function (f) { fasi[f] = !!val(root, 'f_' + f); });
+      var r = C.parcellaAvvocato({ tipo: tipo, valore: v, livello: liv, fasi: fasi });
+      if (r.errore === 'oltre') return err(root, 'Il calcolatore copre valori fino a ' + eur(r.limite) + ' per questa tabella. Oltre si applicano gli aumenti percentuali previsti dal D.M. 55/2014.');
+      if (!r.righe.length) return err(root, 'Seleziona almeno una fase.');
+      var list = r.righe.map(function (x) { return [NOMI[x.fase], eur(x.importo)]; });
+      list.push(['Compenso ' + (liv || 'medio'), eur(r.compenso), true]);
+      var html = big('Compenso (' + (liv || 'medio') + ')', eur(r.compenso)) + '<p class="res-note">Scaglione da ' + eur(r.da) + ' a ' + eur(r.a) + '.</p>' + rows(list);
+      if (val(root, 'fattura')) {
+        var fa = C.fatturaAvvocato({ compenso: r.compenso, ritenuta: !!val(root, 'ritenuta') });
+        var fl = [['Spese generali 15%', eur(fa.speseGenerali)], ['Cassa avvocati (CPA) 4%', eur(fa.cpa)], ['IVA 22%', eur(fa.iva)], ['Totale fattura', eur(fa.totale), true]];
+        if (fa.ritenuta) fl.push(["Ritenuta d'acconto 20%", '− ' + eur(fa.ritenuta)], ['Netto a pagare', eur(fa.netto), true]);
+        html += '<p class="res-note">Fattura in regime ordinario:</p>' + rows(fl);
+      }
+      show(root, html + '<p class="res-note">Valori del D.M. 55/2014 aggiornati dal D.M. 147/2022. Il compenso concordato per iscritto con il cliente prevale sui parametri: verifica sempre il caso concreto.</p>');
+      return true;
+    };
+  };
   T.interessi = function (root) {
     return function () {
       var cap = num(root, 'capitale'), da = C.parseDate(val(root, 'dal')), a = C.parseDate(val(root, 'al'));

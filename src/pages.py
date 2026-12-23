@@ -16,7 +16,7 @@ CATEGORIES = [
      "title": "Calcolatori Fisco e Diritto: IVA, interessi, termini",
      "desc": "Calcola IVA e scorporo, fattura avvocato con CPA e ritenuta, interessi legali, termini processuali con sospensione feriale e contributo unificato.",
      "intro": "Strumenti pensati per chi lavora con fatture, crediti e scadenze giudiziarie: dall'IVA e dallo scorporo alla fattura dell'avvocato, dal calcolo dei termini con sospensione feriale agli interessi legali periodo per periodo.",
-     "pages": ["calcolo-iva", "scorporo-iva", "calcolo-fattura-avvocato", "calcolo-interessi-legali", "calcolo-termini-processuali", "calcolo-contributo-unificato"]},
+     "pages": ["calcolo-iva", "scorporo-iva", "calcolo-fattura-avvocato", "calcolo-parcella-avvocato", "calcolo-interessi-legali", "calcolo-termini-processuali", "calcolo-contributo-unificato"]},
     {"slug": "date-e-matematica", "name": "Date e Matematica",
      "title": "Calcolatori Date e Matematica: giorni, percentuali",
      "desc": "Calcola i giorni tra due date (anche lavorativi), percentuali, variazioni percentuali e sconti in pochi secondi, con spiegazione delle formule.",
@@ -412,6 +412,8 @@ page("calcolo-sconto", cat="date-e-matematica", tool="sconto", ymyl=False,
 
 from content_p4 import add_pages as _add_p4  # noqa: E402
 _add_p4(page, num_input, select, radios, checkbox)
+from content_p4 import add_parcella as _add_parc  # noqa: E402
+_add_parc(page, num_input, select, radios, checkbox)
 ORDER = [s for c in CATEGORIES for s in c["pages"]]
 
 

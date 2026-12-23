@@ -78,6 +78,33 @@
     return { compenso: r2(comp), speseGenerali: r2(sg), cpa: r2(cpa), imponibileIva: r2(impIva), iva: r2(iva), speseEsenti: r2(esenti),
       bollo: bollo, totale: r2(totale), ritenuta: r2(ritenuta), netto: r2(totale - ritenuta) };
   };
+  // Parametri forensi: valori medi del D.M. 55/2014 aggiornati dal D.M. 147/2022 (in vigore dal 23 ottobre 2022).
+  // Minimi e massimi: valore medio meno o più il 50% (art. 4, comma 1, come modificato dal D.M. 147/2022).
+  C.PARAMETRI = {
+    tribunale: { limiti: [1100, 5200, 26000, 52000, 260000, 520000], fasi: {
+      studio: [131, 425, 919, 1701, 2552, 3544], introduttiva: [131, 425, 777, 1204, 1628, 2338],
+      istruttoria: [200, 851, 1680, 1806, 5670, 10411], decisionale: [200, 851, 1701, 2905, 4253, 6164] } },
+    gdp: { limiti: [1100, 5200, 26000], fasi: {
+      studio: [68, 236, 425], introduttiva: [68, 252, 352], istruttoria: [68, 352, 567], decisionale: [142, 425, 746] } },
+    stragiudiziale: { limiti: [1100, 5200, 26000, 52000, 260000, 520000], unico: [284, 1276, 1985, 2410, 4536, 6164] }
+  };
+  C.FASI = ['studio', 'introduttiva', 'istruttoria', 'decisionale'];
+  C.scaglione = function (tipo, valore) {
+    var lim = C.PARAMETRI[tipo].limiti;
+    for (var i = 0; i < lim.length; i++) if (valore <= lim[i]) return i;
+    return -1;
+  };
+  C.parcellaAvvocato = function (o) {
+    var t = C.PARAMETRI[o.tipo], v = +o.valore, i = C.scaglione(o.tipo, v);
+    if (!t || !(v > 0)) return { errore: 'valore' };
+    if (i < 0) return { errore: 'oltre', limite: t.limiti[t.limiti.length - 1] };
+    var k = o.livello === 'minimo' ? 0.5 : o.livello === 'massimo' ? 1.5 : 1;
+    var righe = [];
+    if (t.unico) righe.push({ fase: 'compenso', medio: t.unico[i], importo: r2(t.unico[i] * k) });
+    else C.FASI.forEach(function (f) { if (!o.fasi || o.fasi[f] !== false) righe.push({ fase: f, medio: t.fasi[f][i], importo: r2(t.fasi[f][i] * k) }); });
+    var tot = 0; righe.forEach(function (r) { tot += r.importo; });
+    return { scaglione: i, da: i === 0 ? 0.01 : t.limiti[i - 1] + 0.01, a: t.limiti[i], righe: righe, compenso: r2(tot) };
+  };
   // Calcolo inverso: dal totale fattura o dal netto a pagare ricava il compenso.
   C.fatturaAvvocatoInversa = function (o) {
     var target = +o.importo || 0, sgp = o.speseGenerali === false ? 0 : (o.percSpese == null ? 15 : +o.percSpese);
