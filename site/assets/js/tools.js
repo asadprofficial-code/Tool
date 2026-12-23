@@ -234,6 +234,38 @@
       return true;
     };
   };
+  T.scorporo = function (root) {
+    return function () {
+      var v = num(root, 'importo'), al = +val(root, 'aliquota');
+      if (!(v > 0)) return err(root, "Inserisci l'importo IVA inclusa.");
+      var r = C.scorporoIva(v, al);
+      var tab = '<table class="res-table"><thead><tr><th>Aliquota</th><th>Divisore</th><th>Imponibile</th><th>IVA</th></tr></thead><tbody>' + [22, 10, 5, 4].map(function (a) { var x = C.scorporoIva(v, a); return '<tr' + (a === al ? ' class="strong"' : '') + '><td>' + a + '%</td><td>' + nfp.format(1 + a / 100) + '</td><td>' + eur(x.imponibile) + '</td><td>' + eur(x.iva) + '</td></tr>'; }).join('') + '</tbody></table>';
+      show(root, big('Imponibile (senza IVA)', eur(r.imponibile)) + rows([['Importo IVA inclusa', eur(r.totale)], ['Divisore', esc(nfp.format(1 + al / 100))], ['IVA scorporata al ' + al + '%', eur(r.iva)], ['Imponibile', eur(r.imponibile), true]]) +
+        '<p class="res-note">Lo stesso importo con le altre aliquote:</p>' + tab);
+      return true;
+    };
+  };
+  T.fattavv = function (root) {
+    return function () {
+      var v = num(root, 'importo'), da = val(root, 'da'), regime = val(root, 'regime');
+      if (!(v > 0)) return err(root, "Inserisci l'importo.");
+      var esenti = num(root, 'esenti'); if (isNaN(esenti) || esenti < 0) esenti = 0;
+      var o = { forfettario: regime === 'forfettario', ritenuta: !!val(root, 'ritenuta'), speseGenerali: !!val(root, 'spese'), speseEsenti: esenti };
+      var r = da === 'compenso' ? C.fatturaAvvocato(Object.assign({ compenso: v }, o)) : C.fatturaAvvocatoInversa(Object.assign({ importo: v, da: da }, o));
+      var list = [['Compenso', eur(r.compenso)]];
+      if (o.speseGenerali) list.push(['Spese generali 15%', eur(r.speseGenerali)]);
+      list.push(['Cassa avvocati (CPA) 4%', eur(r.cpa)], ['Imponibile IVA', eur(r.imponibileIva)]);
+      if (!o.forfettario) list.push(['IVA 22%', eur(r.iva)]);
+      if (r.speseEsenti) list.push(['Spese esenti art. 15', eur(r.speseEsenti)]);
+      if (r.bollo) list.push(['Marca da bollo', eur(r.bollo)]);
+      list.push(['Totale fattura', eur(r.totale), true]);
+      if (r.ritenuta) list.push(["Ritenuta d'acconto 20%", '− ' + eur(r.ritenuta)], ['Netto a pagare', eur(r.netto), true]);
+      var head = da === 'compenso' ? big(r.ritenuta ? 'Netto a pagare' : 'Totale fattura', eur(r.ritenuta ? r.netto : r.totale)) : big('Compenso', eur(r.compenso));
+      show(root, head + rows(list) + (o.forfettario ? '<p class="res-note">Regime forfettario: operazione senza IVA e senza ritenuta d\'acconto (L. 190/2014). La marca da bollo da 2 € si applica sopra 77,47 €.</p>' : '') +
+        '<p class="res-note">Verifica sempre la fattura con il tuo commercialista: il calcolo usa le percentuali standard e non sostituisce una consulenza.</p>');
+      return true;
+    };
+  };
   T.interessi = function (root) {
     return function () {
       var cap = num(root, 'capitale'), da = C.parseDate(val(root, 'dal')), a = C.parseDate(val(root, 'al'));

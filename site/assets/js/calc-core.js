@@ -64,6 +64,31 @@
   /* ---------- IVA ---------- */
   C.iva = function (imponibile, aliquota) { var i = imponibile * aliquota / 100; return { imponibile: r2(imponibile), iva: r2(i), totale: r2(imponibile + i) }; };
   C.scorporoIva = function (totale, aliquota) { var imp = totale / (1 + aliquota / 100); return { imponibile: r2(imp), iva: r2(totale - imp), totale: r2(totale) }; };
+  // Fattura avvocato: compenso + spese generali (di norma 15%, art. 2 DM 55/2014) + CPA 4% (Cassa Forense)
+  // + IVA 22% su compenso, spese generali e CPA; ritenuta 20% su compenso + spese generali (art. 25 DPR 600/1973).
+  // Regime forfettario: niente IVA e niente ritenuta; marca da bollo 2 euro se l'importo supera 77,47 euro.
+  C.fatturaAvvocato = function (o) {
+    var comp = +o.compenso || 0, sgp = o.speseGenerali === false ? 0 : (o.percSpese == null ? 15 : +o.percSpese);
+    var forf = !!o.forfettario, esenti = +o.speseEsenti || 0;
+    var sg = comp * sgp / 100, base = comp + sg, cpa = base * 0.04, impIva = base + cpa;
+    var iva = forf ? 0 : impIva * 0.22;
+    var bollo = forf && o.bollo !== false && impIva > 77.47 ? 2 : 0;
+    var totale = impIva + iva + esenti + bollo;
+    var ritenuta = !forf && o.ritenuta ? base * 0.20 : 0;
+    return { compenso: r2(comp), speseGenerali: r2(sg), cpa: r2(cpa), imponibileIva: r2(impIva), iva: r2(iva), speseEsenti: r2(esenti),
+      bollo: bollo, totale: r2(totale), ritenuta: r2(ritenuta), netto: r2(totale - ritenuta) };
+  };
+  // Calcolo inverso: dal totale fattura o dal netto a pagare ricava il compenso.
+  C.fatturaAvvocatoInversa = function (o) {
+    var target = +o.importo || 0, sgp = o.speseGenerali === false ? 0 : (o.percSpese == null ? 15 : +o.percSpese);
+    var forf = !!o.forfettario, esenti = +o.speseEsenti || 0;
+    var k = (1 + sgp / 100) * 1.04 * (forf ? 1 : 1.22);
+    var rit = !forf && o.ritenuta && o.da === 'netto' ? 0.20 * (1 + sgp / 100) : 0;
+    var calc = function (bollo) { return (target - esenti - bollo) / (k - rit); };
+    var comp = calc(0);
+    if (forf && o.bollo !== false && comp * (1 + sgp / 100) * 1.04 > 77.47) comp = calc(2);
+    return C.fatturaAvvocato({ compenso: comp, speseGenerali: o.speseGenerali, percSpese: o.percSpese, forfettario: forf, ritenuta: o.ritenuta, speseEsenti: esenti, bollo: o.bollo });
+  };
 
   /* ---------- IRPEF 2026 ---------- */
   C.IRPEF_2026 = [[28000, 0.23], [50000, 0.33], [Infinity, 0.43]]; // L. 199/2025 art.1 c.3

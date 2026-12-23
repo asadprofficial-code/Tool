@@ -14,9 +14,9 @@ CATEGORIES = [
      "pages": ["calcolo-stipendio-netto", "calcolo-pensione-netta", "calcolo-tfr", "calcolo-tredicesima", "calcolo-naspi"]},
     {"slug": "fisco-e-diritto", "name": "Fisco e Diritto",
      "title": "Calcolatori Fisco e Diritto: IVA, interessi, termini",
-     "desc": "Calcola IVA e scorporo, interessi legali con i tassi storici, termini processuali con sospensione feriale e contributo unificato per valore della causa.",
-     "intro": "Strumenti pensati per chi lavora con fatture, crediti e scadenze giudiziarie: dalla semplice IVA al calcolo dei termini con sospensione feriale, fino agli interessi legali periodo per periodo.",
-     "pages": ["calcolo-iva", "calcolo-interessi-legali", "calcolo-termini-processuali", "calcolo-contributo-unificato"]},
+     "desc": "Calcola IVA e scorporo, fattura avvocato con CPA e ritenuta, interessi legali, termini processuali con sospensione feriale e contributo unificato.",
+     "intro": "Strumenti pensati per chi lavora con fatture, crediti e scadenze giudiziarie: dall'IVA e dallo scorporo alla fattura dell'avvocato, dal calcolo dei termini con sospensione feriale agli interessi legali periodo per periodo.",
+     "pages": ["calcolo-iva", "scorporo-iva", "calcolo-fattura-avvocato", "calcolo-interessi-legali", "calcolo-termini-processuali", "calcolo-contributo-unificato"]},
     {"slug": "date-e-matematica", "name": "Date e Matematica",
      "title": "Calcolatori Date e Matematica: giorni, percentuali",
      "desc": "Calcola i giorni tra due date (anche lavorativi), percentuali, variazioni percentuali e sconti in pochi secondi, con spiegazione delle formule.",
@@ -410,6 +410,8 @@ page("calcolo-sconto", cat="date-e-matematica", tool="sconto", ymyl=False,
      ],
      related=["calcolo-percentuale", "calcolo-iva"])
 
+from content_p4 import add_pages as _add_p4  # noqa: E402
+_add_p4(page, num_input, select, radios, checkbox)
 ORDER = [s for c in CATEGORIES for s in c["pages"]]
 
 

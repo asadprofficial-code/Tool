@@ -47,6 +47,8 @@ for _k, _v in EXTRA_SOURCES.items():
     SOURCES[_k] = [s.replace(" – ", ": ").replace("–", "-") for s in SOURCES[_k]]
 for _k in ("calcolo-stipendio-netto", "calcolo-interessi-legali", "calcolo-giorni-tra-due-date"):
     SOURCES[_k] = [s.replace(" – ", ": ").replace("–", "-") for s in SOURCES[_k]]
+from content_p4 import SOURCES4  # noqa: E402
+SOURCES.update(SOURCES4)
 APP_CAT = {"codice-fiscale": "UtilitiesApplication", "lavoro-e-pensioni": "FinanceApplication", "fisco-e-diritto": "FinanceApplication", "date-e-matematica": "UtilitiesApplication"}
 
 

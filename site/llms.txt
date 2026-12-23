@@ -20,7 +20,9 @@
 
 ## Fisco e Diritto
 
-- [Calcolo IVA e scorporo online](https://www.example.it/calcolo-iva/): Calcola l'IVA da aggiungere a un importo o scorpora l'IVA da un prezzo, con aliquote 22%, 10%, 5% e 4%. Formule, tabella ed esempi. Gratis.
+- [Calcolo IVA online](https://www.example.it/calcolo-iva/): Calcola l'IVA da aggiungere a un imponibile con aliquote 22%, 10%, 5% e 4%: imposta e totale subito, con formule, tabella ed esempi. Gratis.
+- [Scorporo IVA online](https://www.example.it/scorporo-iva/): Scorporo IVA online: inserisci il prezzo IVA inclusa e ottieni imponibile e imposta al 22%, 10%, 5% o 4%. Formula, divisori ed esempi.
+- [Calcolo fattura avvocato online](https://www.example.it/calcolo-fattura-avvocato/): Calcola la fattura dell'avvocato: spese generali 15%, CPA 4%, IVA 22% e ritenuta 20%, anche in forfettario o al contrario dal netto da incassare.
 - [Calcolo interessi legali online](https://www.example.it/calcolo-interessi-legali/): Calcola gli interessi legali su un capitale tra due date con tutti i tassi dal 1990, compreso il 3,4% dal 1° gennaio 2027. Prospetto ed esempi.
 - [Calcolo termini processuali](https://www.example.it/calcolo-termini-processuali/): Calcola i termini processuali civili in avanti o a ritroso, con sospensione feriale di agosto, sabato e festivi (art. 155 c.p.c.). Esempi e tabelle.
 - [Calcolo del contributo unificato](https://www.example.it/calcolo-contributo-unificato/): Calcola il contributo unificato per valore della causa e grado di giudizio: tabella 2026, decreto ingiuntivo, appello +50%, Cassazione, esecuzioni ed esenzioni.

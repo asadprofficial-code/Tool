@@ -46,6 +46,18 @@ eq('naspi mese5 pieno', nz.piano[4], 750); eq('naspi mese6 -3%', nz.piano[5], 72
 eq('naspi over55 mese7 pieno', C.naspi({ retribuzioneMedia: 1000, settimane: 104, over55: true }).piano[6], 750);
 // IVA
 eq('iva 22', C.iva(100, 22).totale, 122); eq('scorporo', C.scorporoIva(122, 22).imponibile, 100);
+// Fattura avvocato
+const fa = C.fatturaAvvocato({ compenso: 1000, ritenuta: true });
+eq('fatt avv spese gen', fa.speseGenerali, 150); eq('fatt avv cpa', fa.cpa, 46); eq('fatt avv iva', fa.iva, 263.12);
+eq('fatt avv totale', fa.totale, 1459.12); eq('fatt avv ritenuta', fa.ritenuta, 230); eq('fatt avv netto', fa.netto, 1229.12);
+const ff = C.fatturaAvvocato({ compenso: 1000, forfettario: true, ritenuta: true });
+eq('fatt avv forf iva', ff.iva, 0); eq('fatt avv forf ritenuta', ff.ritenuta, 0); eq('fatt avv forf bollo', ff.bollo, 2); eq('fatt avv forf totale', ff.totale, 1198);
+eq('fatt avv inversa netto', C.fatturaAvvocatoInversa({ importo: 1229.12, da: 'netto', ritenuta: true }).compenso, 1000);
+eq('fatt avv inversa totale', C.fatturaAvvocatoInversa({ importo: 1459.12, da: 'totale', ritenuta: true }).compenso, 1000);
+eq('fatt avv inversa forf', C.fatturaAvvocatoInversa({ importo: 1198, da: 'totale', forfettario: true }).compenso, 1000);
+eq('fatt avv senza spese', C.fatturaAvvocato({ compenso: 1000, speseGenerali: false }).totale, 1268.8);
+// Scorporo IVA
+eq('scorporo 22', C.scorporoIva(122, 22).imponibile, 100); eq('scorporo 10', C.scorporoIva(55, 10).iva, 5); eq('scorporo 4', C.scorporoIva(1040, 4).imponibile, 1000);
 // Percentuale / sconto
 eq('20% di 150', C.percentDi(20, 150), 30); eq('30 su 150', C.qualePercentuale(30, 150), 20);
 eq('variazione', C.variazione(80, 100), 25); eq('sconto', C.sconto(80, 25).finale, 60); eq('sconto inverso', C.scontoInverso(80, 60), 25);

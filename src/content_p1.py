@@ -222,9 +222,9 @@ UPDATES["calcolo-percentuale"] = dict(
 
 # =====================================================================================
 UPDATES["calcolo-iva"] = dict(
-    title="Calcolo IVA Online: aggiungi o scorpora l'IVA (22%)",
-    desc="Calcola l'IVA da aggiungere a un importo o scorpora l'IVA da un prezzo, con aliquote 22%, 10%, 5% e 4%. Formule, tabella ed esempi. Gratis.",
-    h1="Calcolo IVA e scorporo online",
+    title="Calcolo IVA Online: aggiungi l'IVA al 22%, 10%, 5%, 4%",
+    desc="Calcola l'IVA da aggiungere a un imponibile con aliquote 22%, 10%, 5% e 4%: imposta e totale subito, con formule, tabella ed esempi. Gratis.",
+    h1="Calcolo IVA online",
     lead="Scegli se aggiungere l'IVA a un imponibile o scorporarla da un prezzo IVA inclusa, indica l'aliquota e ottieni subito imponibile, imposta e totale.",
     sections=[
         ("Come si calcola l'IVA da aggiungere a un prezzo?",
@@ -238,7 +238,7 @@ UPDATES["calcolo-iva"] = dict(
          "<tr><td>2.500,00 €</td><td>550,00 €</td><td>3.050,00 €</td><td>2.750,00 €</td><td>2.625,00 €</td><td>2.600,00 €</td></tr></tbody></table>"),
         ("Come si scorpora l'IVA da un prezzo IVA inclusa?",
          "<p>Per scorporare l'IVA si divide il prezzo IVA inclusa per 1 più l'aliquota: con il 22% l'imponibile è prezzo ÷ 1,22 e l'IVA è la differenza tra prezzo e imponibile. Da 1.000 € IVA inclusa si ricavano 819,67 € di imponibile e 180,33 € di IVA.</p>"
-         "<p>L'errore più comune è togliere il 22% dal totale: 1.000 − 22% dà 780 €, un imponibile sbagliato di quasi 40 €. Il motivo è che il 22% va calcolato sull'imponibile, non sul prezzo che contiene già l'imposta. Per controllare il risultato, verifica che imponibile + IVA restituisca esattamente il prezzo di partenza.</p>"
+         "<p>L'errore più comune è togliere il 22% dal totale: 1.000 − 22% dà 780 €, un imponibile sbagliato di quasi 40 €. Il motivo è che il 22% va calcolato sull'imponibile, non sul prezzo che contiene già l'imposta. Per controllare il risultato, verifica che imponibile + IVA restituisca esattamente il prezzo di partenza. Per esempi, divisori e formule Excel c'è la pagina dedicata allo <a href=\"../scorporo-iva/\">scorporo IVA</a>.</p>"
          "<table><thead><tr><th>Aliquota</th><th>Per aggiungere moltiplica per</th><th>Per scorporare dividi per</th><th>Quota IVA nel prezzo</th></tr></thead><tbody>"
          "<tr><td>22%</td><td>1,22</td><td>1,22</td><td>18,03%</td></tr><tr><td>10%</td><td>1,10</td><td>1,10</td><td>9,09%</td></tr>"
          "<tr><td>5%</td><td>1,05</td><td>1,05</td><td>4,76%</td></tr><tr><td>4%</td><td>1,04</td><td>1,04</td><td>3,85%</td></tr></tbody></table>"),
