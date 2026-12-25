@@ -14,14 +14,14 @@ CATEGORIES = [
      "pages": ["calcolo-stipendio-netto", "calcolo-pensione-netta", "calcolo-tfr", "calcolo-tredicesima", "calcolo-naspi"]},
     {"slug": "fisco-e-diritto", "name": "Fisco e Diritto",
      "title": "Calcolatori Fisco e Diritto: IVA, interessi, termini",
-     "desc": "Calcola IVA e scorporo, fattura avvocato con CPA e ritenuta, interessi legali, termini processuali con sospensione feriale e contributo unificato.",
+     "desc": "Calcola IVA e scorporo, fattura avvocato, ritenuta d'acconto, parcella, interessi legali, termini processuali con sospensione feriale e contributo unificato.",
      "intro": "Strumenti pensati per chi lavora con fatture, crediti e scadenze giudiziarie: dall'IVA e dallo scorporo alla fattura dell'avvocato, dal calcolo dei termini con sospensione feriale agli interessi legali periodo per periodo.",
-     "pages": ["calcolo-iva", "scorporo-iva", "calcolo-fattura-avvocato", "calcolo-parcella-avvocato", "calcolo-interessi-legali", "calcolo-termini-processuali", "calcolo-contributo-unificato"]},
+     "pages": ["calcolo-iva", "scorporo-iva", "calcolo-fattura-avvocato", "calcolo-ritenuta-acconto", "calcolo-parcella-avvocato", "calcolo-interessi-legali", "calcolo-termini-processuali", "calcolo-contributo-unificato"]},
     {"slug": "date-e-matematica", "name": "Date e Matematica",
      "title": "Calcolatori Date e Matematica: giorni, percentuali",
-     "desc": "Calcola giorni tra due date, ore lavorate, percentuali, sconti, proporzioni e interesse composto in pochi secondi, con spiegazione delle formule.",
+     "desc": "Calcola giorni tra due date, età, ore lavorate, percentuali, sconti, proporzioni, media ponderata, voto di laurea e metri quadri, con le formule spiegate.",
      "intro": "Calcoli di tutti i giorni fatti bene: quanti giorni separano due date, quanto vale una percentuale, quanto si risparmia con uno sconto. Per i calcoli liberi c'è la calcolatrice online in homepage.",
-     "pages": ["calcolo-giorni-tra-due-date", "calcolo-ore", "calcolo-percentuale", "calcolo-sconto", "calcolo-proporzione", "calcolo-interesse-composto"]},
+     "pages": ["calcolo-giorni-tra-due-date", "calcolo-eta", "calcolo-ore", "calcolo-percentuale", "calcolo-sconto", "calcolo-proporzione", "calcolo-media-ponderata", "calcolo-voto-laurea", "calcolo-metri-quadri", "calcolo-interesse-composto"]},
 ]
 
 # helper snippets for forms
@@ -416,6 +416,8 @@ from content_p4 import add_parcella as _add_parc  # noqa: E402
 _add_parc(page, num_input, select, radios, checkbox)
 from content_p5 import add_pages5 as _add_p5  # noqa: E402
 _add_p5(page, num_input, select, radios, checkbox)
+from content_p6 import add_pages6 as _add_p6  # noqa: E402
+_add_p6(page, num_input, select, radios, checkbox, date_input)
 ORDER = [s for c in CATEGORIES for s in c["pages"]]
 
 

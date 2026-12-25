@@ -120,5 +120,22 @@ let err = ''; try { C.valuta('1/0'); } catch (e) { err = e.message; } eq('calc d
 err = ''; try { C.valuta('alert(1)'); } catch (e) { err = 'x'; } eq('calc inject', err, 'x');
 eq('interessi 2027 al 3,4%', C.interessiLegali(10000, D('2027-01-01'), D('2027-12-31')).totale, 339.07);
 eq('interessi a cavallo 2025-2027', C.interessiLegali(5000, D('2025-06-01'), D('2027-06-01')).totale, 208.96);
+// Batch 6
+const e1 = C.eta(D('1990-05-15'), D('2026-12-25'));
+eq('eta anni', e1.anni, 36); eq('eta mesi', e1.mesi, 7); eq('eta giorni', e1.giorni, 10); eq('eta prossimo', C.fmtISO(e1.prossimo), '2027-05-15'); eq('eta giorni al compleanno', e1.giorniAlCompleanno, 141);
+eq('eta 29 febbraio', C.fmtISO(C.eta(D('2000-02-29'), D('2027-01-10')).prossimo), '2027-02-28');
+eq('eta futuro', C.eta(D('2030-01-01'), D('2026-01-01')).errore, 'futuro');
+const mp = C.mediaPonderata([{ v: 28, w: 6 }, { v: 30, w: 9 }, { v: 24, w: 12 }]);
+eq('media ponderata', Math.round(mp.media * 100) / 100, 26.89); eq('media aritmetica', Math.round(mp.mediaAritmetica * 100) / 100, 27.33); eq('somma cfu', mp.sommaPesi, 27);
+eq('media vuota', C.mediaPonderata([]).errore, 'vuoto');
+eq('voto laurea base 27', C.votoLaurea(27, 0).base, 99); eq('voto laurea 27 + 5', C.votoLaurea(27, 5).finale, 104);
+eq('voto laurea max', C.votoLaurea(29.5, 8).finale, 110); eq('voto laurea 26,89', C.votoLaurea(26.89, 0).baseArrotondata, 99);
+eq('area rettangolo', C.area('rettangolo', 5, 4), 20); eq('area triangolo', C.area('triangolo', 6, 4), 12);
+eq('area cerchio r2', Math.round(C.area('cerchio', 2) * 100) / 100, 12.57); eq('area trapezio', C.area('trapezio', 8, 4, 3), 18); eq('ettari', C.mqInEttari(25000), 2.5);
+const ra = C.ritenutaAcconto({ tipo: 'professionista', compenso: 1000, rivalsa: true });
+eq('rit prof imponibile', ra.imponibile, 1040); eq('rit prof iva', ra.iva, 228.8); eq('rit prof totale', ra.totale, 1268.8); eq('rit prof ritenuta', ra.ritenuta, 208); eq('rit prof netto', ra.netto, 1060.8);
+const rb = C.ritenutaAcconto({ tipo: 'occasionale', compenso: 1000 });
+eq('rit occ ritenuta', rb.ritenuta, 200); eq('rit occ netto', rb.netto, 800); eq('rit occ bollo', rb.bollo, 2);
+eq('rit occ da netto', C.ritenutaAcconto({ tipo: 'occasionale', compenso: 800, daNetto: true }).compenso, 1000);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

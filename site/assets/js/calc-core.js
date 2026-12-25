@@ -391,5 +391,56 @@
     return Math.round(out * 1e12) / 1e12;
   };
 
+
+  /* ---------- Batch 6 (25 Dec 2026): età, media ponderata, voto di laurea, aree, ritenuta d'acconto ---------- */
+  // Età esatta alla data di riferimento, e giorni al prossimo compleanno.
+  C.eta = function (nascita, rif) {
+    if (toUTC(rif) < toUTC(nascita)) return { errore: 'futuro' };
+    var g = C.giorniTraDate(nascita, rif);
+    var y = rif.getFullYear(), m = nascita.getMonth(), d = nascita.getDate();
+    var next = new Date(y, m, d);
+    if (m === 1 && d === 29 && next.getMonth() !== 1) next = new Date(y, 1, 28); // nati il 29 febbraio
+    if (toUTC(next) < toUTC(rif)) { next = new Date(y + 1, m, d); if (m === 1 && d === 29 && next.getMonth() !== 1) next = new Date(y + 1, 1, 28); }
+    return { anni: g.anni, mesi: g.mesi, giorni: g.giorniAMG, totaleGiorni: g.giorni, totaleSettimane: Math.floor(g.giorni / 7), totaleMesi: g.anni * 12 + g.mesi, prossimo: next, giorniAlCompleanno: C.daysBetween(rif, next) };
+  };
+  // Media ponderata: somma(valore × peso) / somma(pesi).
+  C.mediaPonderata = function (list) {
+    var sp = 0, sw = 0, ok = 0;
+    list.forEach(function (x) { if (isFinite(x.v) && isFinite(x.w) && x.w > 0) { sp += x.v * x.w; sw += x.w; ok++; } });
+    if (!sw) return { errore: 'vuoto' };
+    var sa = 0; list.forEach(function (x) { if (isFinite(x.v) && isFinite(x.w) && x.w > 0) sa += x.v; });
+    return { media: sp / sw, sommaPesi: sw, sommaProdotti: sp, mediaAritmetica: sa / ok, n: ok };
+  };
+  // Voto di laurea di partenza: media ponderata in trentesimi × 110 / 30, più i punti della commissione, massimo 110.
+  C.votoLaurea = function (media, punti) {
+    var base = media * 110 / 30, tot = base + (punti || 0);
+    return { base: Math.round(base * 100) / 100, baseArrotondata: Math.round(base), finale: Math.min(110, Math.round(tot)), oltre110: tot > 110 };
+  };
+  // Area delle figure piane più comuni, in metri quadrati se le misure sono in metri.
+  C.area = function (forma, a, b, c) {
+    switch (forma) {
+      case 'rettangolo': return a * b;
+      case 'quadrato': return a * a;
+      case 'triangolo': return a * b / 2;
+      case 'cerchio': return Math.PI * a * a;
+      case 'trapezio': return (a + b) * c / 2;
+      default: return NaN;
+    }
+  };
+  C.mqInEttari = function (mq) { return mq / 10000; };
+  // Ritenuta d'acconto 20% (art. 25 D.P.R. 600/1973). Professionista: rivalsa INPS 4% facoltativa (gestione separata)
+  // inclusa nella base della ritenuta e dell'IVA 22%. Prestazione occasionale: niente IVA, marca da bollo 2 € oltre 77,47 €.
+  C.ritenutaAcconto = function (o) {
+    var comp = o.compenso;
+    if (o.tipo === 'occasionale') {
+      if (o.daNetto) comp = r2(o.compenso / 0.8);
+      var rit = r2(comp * 0.2);
+      return { tipo: 'occasionale', compenso: comp, ritenuta: rit, netto: r2(comp - rit), bollo: comp > 77.47 ? 2 : 0, iva: 0, rivalsa: 0, imponibile: comp, totale: comp };
+    }
+    var rivalsa = o.rivalsa ? r2(comp * 0.04) : 0, imp = r2(comp + rivalsa);
+    var iva = o.iva === false ? 0 : r2(imp * 0.22), tot = r2(imp + iva), ritp = r2(imp * 0.2);
+    return { tipo: 'professionista', compenso: comp, rivalsa: rivalsa, imponibile: imp, iva: iva, totale: tot, ritenuta: ritp, netto: r2(tot - ritp), bollo: (!iva && tot > 77.47) ? 2 : 0 };
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = C; else root.Calc = C;
 })(this);

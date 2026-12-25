@@ -415,6 +415,73 @@
     };
   };
 
+  /* ---- Batch 6 ---- */
+  T.eta = function (root) {
+    return function () {
+      var n = C.parseDate(val(root, 'nascita')); if (!n) return err(root, 'Inserisci la data di nascita.');
+      var rs = val(root, 'rif'), now = new Date(), r = rs ? C.parseDate(rs) : new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var e = C.eta(n, r); if (e.errore) return err(root, 'La data di nascita è successiva alla data di riferimento.');
+      show(root, big('Età', e.anni + ' anni') + rows([['Età esatta', e.anni + ' anni, ' + e.mesi + ' mesi e ' + e.giorni + ' giorni', true],
+        ['In mesi', nf0.format(e.totaleMesi) + ' mesi'], ['In settimane', nf0.format(e.totaleSettimane) + ' settimane'], ['In giorni', nf0.format(e.totaleGiorni) + ' giorni'],
+        ['Prossimo compleanno', esc(df.format(e.prossimo))], ['Giorni al compleanno', nf0.format(e.giorniAlCompleanno)]]));
+      return true;
+    };
+  };
+  function righeVP(root) {
+    var txt = val(root, 'elenco') || '', out = [];
+    txt.split(/\n/).forEach(function (l) {
+      var m = l.trim().replace(/\s+/g, ' ').split(/[ ;\t]+/); if (m.length < 2) return;
+      var v = parseFloat(m[0].replace(',', '.')), w = parseFloat(m[1].replace(',', '.'));
+      if (isFinite(v) && isFinite(w)) out.push({ v: v, w: w });
+    });
+    return out;
+  }
+  T.mediapond = function (root) {
+    return function () {
+      var list = righeVP(root); var r = C.mediaPonderata(list);
+      if (r.errore) return err(root, 'Scrivi una riga per ogni valore: valore e peso separati da uno spazio, es. 28 6.');
+      show(root, big('Media ponderata', esc(nfp.format(Math.round(r.media * 100) / 100))) + rows([['Valori inseriti', nf0.format(r.n)], ['Somma dei pesi', esc(nfp.format(r.sommaPesi))],
+        ['Somma valore × peso', esc(nfp.format(r.sommaProdotti))], ['Media aritmetica semplice', esc(nfp.format(Math.round(r.mediaAritmetica * 100) / 100))]]));
+      return true;
+    };
+  };
+  T.laurea = function (root) {
+    return function () {
+      var media = num(root, 'media'), list = righeVP(root), punti = num(root, 'punti'), from = 'media inserita';
+      if (list.length) { var mp = C.mediaPonderata(list); if (!mp.errore) { media = mp.media; from = 'media ponderata di ' + mp.n + ' esami, ' + nfp.format(mp.sommaPesi) + ' CFU'; } }
+      if (!(media >= 18 && media <= 30)) return err(root, 'Inserisci una media tra 18 e 30, oppure l\u2019elenco degli esami con voto e CFU.');
+      var r = C.votoLaurea(media, isNaN(punti) ? 0 : punti);
+      show(root, big('Voto di laurea stimato', r.finale + '/110') + rows([['Media usata', esc(nfp.format(Math.round(media * 100) / 100)) + ' (' + esc(from) + ')'],
+        ['Base di partenza (media × 110 ÷ 30)', esc(nfp.format(r.base))], ['Punti della commissione', esc(nfp.format(isNaN(punti) ? 0 : punti))], ['Voto finale stimato', r.finale + '/110', true]]) +
+        (r.oltre110 ? '<p class="res-note">Il totale supera 110: la lode la decide la commissione, di solito all\u2019unanimità.</p>' : '') +
+        '<p class="res-note">Ogni ateneo ha il suo regolamento per i punti e gli arrotondamenti: verifica quello del tuo corso.</p>');
+      return true;
+    };
+  };
+  T.area = function (root) {
+    return function () {
+      var f = val(root, 'forma'), a = num(root, 'a'), b = num(root, 'b'), c = num(root, 'c');
+      var need = { rettangolo: [a, b], quadrato: [a], triangolo: [a, b], cerchio: [a], trapezio: [a, b, c] }[f] || [];
+      if (!need.length || need.some(function (x) { return !(x > 0); })) return err(root, 'Inserisci tutte le misure richieste per la figura, in metri.');
+      var mq = C.area(f, a, b, c);
+      show(root, big('Superficie', esc(nfp.format(Math.round(mq * 100) / 100)) + ' m²') + rows([['In ettari', esc(nfp.format(C.mqInEttari(mq)))], ['In centimetri quadrati', esc(nf0.format(Math.round(mq * 10000)))]]));
+      return true;
+    };
+  };
+  T.ritenuta = function (root) {
+    return function () {
+      var tipo = val(root, 'tipo'), c = num(root, 'compenso');
+      if (!(c > 0)) return err(root, 'Inserisci il compenso.');
+      var r = C.ritenutaAcconto({ tipo: tipo, compenso: c, rivalsa: !!val(root, 'rivalsa'), iva: !val(root, 'noiva'), daNetto: !!val(root, 'danetto') });
+      var list = tipo === 'occasionale'
+        ? [['Compenso lordo', eur(r.compenso)], ["Ritenuta d'acconto 20%", '− ' + eur(r.ritenuta)], ['Netto da pagare', eur(r.netto), true]]
+        : [['Compenso', eur(r.compenso)], ['Rivalsa INPS 4%', eur(r.rivalsa)], ['Imponibile', eur(r.imponibile)], ['IVA 22%', eur(r.iva)], ['Totale fattura', eur(r.totale)], ["Ritenuta d'acconto 20% sull'imponibile", '− ' + eur(r.ritenuta)], ['Netto da pagare', eur(r.netto), true]];
+      show(root, big('Ritenuta d\u2019acconto', eur(r.ritenuta)) + rows(list) + (r.bollo ? '<p class="res-note">Senza IVA e oltre 77,47 € serve la marca da bollo da 2 €.</p>' : '') +
+        '<p class="res-note">Chi paga versa la ritenuta con F24 (codice tributo 1040) entro il 16 del mese successivo. I forfettari non subiscono ritenuta.</p>');
+      return true;
+    };
+  };
+
   /* ---- generic wiring ---- */
   function init() {
     var base = document.documentElement.dataset.base || './';

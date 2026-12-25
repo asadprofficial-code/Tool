@@ -159,7 +159,7 @@ UPDATES2["calcolo-tfr"] = dict(
 
 # =====================================================================================
 UPDATES2["calcolo-tredicesima"] = dict(
-    title="Calcolo Tredicesima 2026: come si calcola e quando arriva",
+    title="Calcolo Tredicesima: come si calcola e quando arriva",
     desc="Calcola la tredicesima in base allo stipendio lordo e ai mesi lavorati: formula, ratei, esempi, part-time, tassazione e date di pagamento 2026.",
     h1="Calcolo della tredicesima mensilità",
     lead="Inserisci la retribuzione mensile lorda e i mesi lavorati nell'anno: il calcolatore restituisce subito la tredicesima lorda maturata, con la formula applicata.",

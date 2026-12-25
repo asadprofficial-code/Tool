@@ -51,6 +51,8 @@ from content_p4 import SOURCES4  # noqa: E402
 SOURCES.update(SOURCES4)
 from content_p5 import SOURCES5  # noqa: E402
 SOURCES.update(SOURCES5)
+from content_p6 import SOURCES6  # noqa: E402
+SOURCES.update(SOURCES6)
 APP_CAT = {"codice-fiscale": "UtilitiesApplication", "lavoro-e-pensioni": "FinanceApplication", "fisco-e-diritto": "FinanceApplication", "date-e-matematica": "UtilitiesApplication"}
 
 
