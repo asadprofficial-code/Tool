@@ -246,7 +246,7 @@ UPDATES["calcolo-iva"] = dict(
          "<p>Se conosci sia il prezzo IVA inclusa sia l'imponibile, l'aliquota si ricava così: (lordo − imponibile) ÷ imponibile × 100. Con 610 € di lordo e 500 € di imponibile si ottiene (610 − 500) ÷ 500 × 100 = 22%.</p>"
          "<p>Se il risultato non è 4, 5, 10 o 22, probabilmente c'è un arrotondamento o una voce non soggetta a IVA nel totale: controlla la fattura riga per riga.</p>"),
         ("Quali sono le aliquote IVA in Italia e quale usare?",
-         "<p>In Italia l'aliquota IVA ordinaria è il 22%; le aliquote ridotte sono il 10%, il 5% e il 4%. Le aliquote ridotte valgono solo per i beni e i servizi elencati nella Tabella A del D.P.R. 633/1972, mentre tutto ciò che non è elencato sconta il 22%.</p>"
+         "<p>In Italia l'aliquota IVA ordinaria è il 22%; le aliquote ridotte sono il 10%, il 5% e il 4%. Le aliquote ridotte valgono solo per i beni e i servizi elencati nella Tabella A del Testo unico IVA (D.Lgs. 10/2026, in vigore dal 1° gennaio 2027, che ha preso il posto del D.P.R. 633/1972), mentre tutto ciò che non è elencato sconta il 22%.</p>"
          "<ul><li><strong>4%</strong>: beni di prima necessità come pane, latte, frutta e verdura, giornali e libri (Tabella A, parte II).</li>"
          "<li><strong>5%</strong>: alcuni beni e servizi specifici, per esempio alcune prestazioni socio-sanitarie (parte II-bis).</li>"
          "<li><strong>10%</strong>: tra gli altri servizi turistici e alberghieri, ristorazione, alcuni lavori edilizi e forniture di energia per uso domestico (parte III).</li>"
@@ -254,14 +254,14 @@ UPDATES["calcolo-iva"] = dict(
          "<p>Dal 1° gennaio 2027 si applica il nuovo Testo unico IVA (D.Lgs. 10/2026): cambiano i riferimenti normativi da citare in fattura, ma aliquote e formule di calcolo restano le stesse.</p>"),
         ("Quando l'IVA non si calcola",
          "<p>Non tutte le operazioni prevedono l'IVA in fattura, e in questi casi non c'è nulla da aggiungere o scorporare:</p>"
-         "<ul><li><strong>Operazioni esenti</strong> (art. 10 D.P.R. 633/1972), come molte prestazioni sanitarie e finanziarie.</li>"
+         "<ul><li><strong>Operazioni esenti</strong> (già art. 10 del D.P.R. 633/1972, ora nel Testo unico IVA), come molte prestazioni sanitarie e finanziarie.</li>"
          "<li><strong>Operazioni non imponibili</strong>, soprattutto esportazioni e servizi internazionali.</li>"
          "<li><strong>Regime forfettario</strong>: chi lo applica non addebita l'IVA ai clienti.</li>"
          "<li><strong>Reverse charge</strong>: l'IVA è assolta dal cliente titolare di partita IVA e non dal fornitore.</li></ul>"
          "<p>Con lo <strong>split payment</strong>, usato verso la pubblica amministrazione, l'IVA si calcola normalmente ed è indicata in fattura, ma la versa direttamente l'ente. In caso di dubbio sull'aliquota o sul regime di un'operazione è bene chiedere a un commercialista.</p>"),
         ("Arrotondamenti e IVA in fattura",
          "<p>In fattura gli importi si indicano con due decimali. Il metodo più sicuro è calcolare imponibile e IVA riga per riga, separando le righe con aliquote diverse, e solo dopo sommare i totali: scorporare un totale che contiene aliquote diverse dà un risultato sbagliato.</p>"
-         "<p>Gli sconti commerciali si applicano all'imponibile prima di calcolare l'IVA. Le spese anticipate in nome e per conto del cliente restano invece fuori dalla base imponibile (art. 15 D.P.R. 633/1972).</p>"),
+         "<p>Gli sconti commerciali si applicano all'imponibile prima di calcolare l'IVA. Le spese anticipate in nome e per conto del cliente restano invece fuori dalla base imponibile (già art. 15 del D.P.R. 633/1972, ora nel Testo unico IVA).</p>"),
     ],
     faqs=[
         ("Quanto è l'IVA su 1.000 euro?", "Su 1.000 € di imponibile l'IVA al 22% è 220 €, per un totale di 1.220 €; se invece 1.000 € è il prezzo IVA inclusa, l'IVA è 180,33 € e l'imponibile 819,67 €."),

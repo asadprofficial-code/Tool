@@ -266,7 +266,7 @@ page("calcolo-iva", cat="fisco-e-diritto", tool="iva", ymyl=False,
          ("Le formule per calcolare l'IVA",
           "<p>Per aggiungere l'IVA si moltiplica l'imponibile per l'aliquota: <strong>IVA = imponibile × aliquota ÷ 100</strong> e il totale è imponibile + IVA. Con 100 € al 22% l'IVA è 22 € e il totale 122 €.</p><p>Per scorporare l'IVA da un prezzo che la comprende si divide il totale per (1 + aliquota ÷ 100): <strong>imponibile = totale ÷ 1,22</strong> con l'aliquota ordinaria. Un errore frequente è togliere il 22% dal totale: 122 − 22% dà 95,16 €, non 100 €.</p>"),
          ("Quale aliquota usare",
-          "<p>In Italia l'aliquota ordinaria è il 22%. Le aliquote ridotte del 10%, 5% e 4% si applicano a beni e servizi indicati nelle tabelle allegate al DPR 633/1972, per esempio alcuni alimenti, interventi edilizi e prestazioni sanitarie. In caso di dubbio sulla corretta aliquota di un'operazione conviene rivolgersi a un commercialista.</p>"),
+          "<p>In Italia l'aliquota ordinaria è il 22%. Le aliquote ridotte del 10%, 5% e 4% si applicano a beni e servizi indicati nella Tabella A del Testo unico IVA (D.Lgs. 10/2026, dal 1° gennaio 2027), per esempio alcuni alimenti, interventi edilizi e prestazioni sanitarie. In caso di dubbio sulla corretta aliquota di un'operazione conviene rivolgersi a un commercialista.</p>"),
      ],
      faqs=[
          ("Come si scorpora l'IVA al 22%?", "Per scorporare l'IVA al 22% si divide il prezzo finale per 1,22: il risultato è l'imponibile e la differenza è l'IVA."),

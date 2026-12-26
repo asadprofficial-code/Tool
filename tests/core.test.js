@@ -137,5 +137,9 @@ eq('rit prof imponibile', ra.imponibile, 1040); eq('rit prof iva', ra.iva, 228.8
 const rb = C.ritenutaAcconto({ tipo: 'occasionale', compenso: 1000 });
 eq('rit occ ritenuta', rb.ritenuta, 200); eq('rit occ netto', rb.netto, 800); eq('rit occ bollo', rb.bollo, 2);
 eq('rit occ da netto', C.ritenutaAcconto({ tipo: 'occasionale', compenso: 800, daNetto: true }).compenso, 1000);
+// omocodia: il codice base ha il carattere di controllo ricalcolato
+eq('omocodia base 1', C.validaCF('RSSGLI27C55F20RF').base, 'RSSGLI27C55F205K');
+eq('omocodia base 2', C.validaCF('RSSGLI27C55F2LRQ').base, 'RSSGLI27C55F205K');
+eq('non omocodico', C.validaCF('RSSGLI27C55F205K').omocodico, false);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

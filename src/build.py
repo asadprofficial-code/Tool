@@ -34,7 +34,7 @@ SOURCES = {
     "calcolo-tfr": ["Art. 2120 Codice civile", "Legge 29 maggio 1982, n. 297 (contributo 0,50%)"],
     "calcolo-tredicesima": ["Contratti collettivi nazionali di lavoro (CCNL)"],
     "calcolo-naspi": ["D.Lgs. 4 marzo 2015, n. 22", "Circolare INPS n. 4 del 28 gennaio 2026 (importi 2026)"],
-    "calcolo-iva": ["D.P.R. 26 ottobre 1972, n. 633 e tabelle allegate"],
+    "calcolo-iva": ["Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10, art. 34 e Tabella A (dal 1° gennaio 2027; prima D.P.R. 633/1972)"],
     "calcolo-interessi-legali": ["Art. 1284 Codice civile", "D.M. MEF 10 dicembre 2025 (tasso 1,6% dal 1° gennaio 2026)"],
     "calcolo-termini-processuali": ["Art. 155 c.p.c.", "Legge 7 ottobre 1969, n. 742 (sospensione feriale)", "Legge 151/2025 (festività del 4 ottobre)"],
     "calcolo-contributo-unificato": ["Art. 13 D.P.R. 30 maggio 2002, n. 115"],

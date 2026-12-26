@@ -152,12 +152,17 @@
     return C.fatturaAvvocato({ compenso: comp, speseGenerali: o.speseGenerali, percSpese: o.percSpese, forfettario: forf, ritenuta: o.ritenuta, speseEsenti: esenti, bollo: o.bollo });
   };
 
-  /* ---------- IRPEF 2026 ---------- */
+  /* ---------- IRPEF per anno d'imposta ---------- */
   C.IRPEF_2026 = [[28000, 0.23], [50000, 0.33], [Infinity, 0.43]]; // L. 199/2025 art.1 c.3
-  C.irpefLorda = function (r) {
+  // 2027: aggiungere qui gli scaglioni solo quando la Legge di Bilancio 2027 è pubblicata in Gazzetta Ufficiale,
+  // poi cambiare C.ANNO_FISCALE in 2027. Fino ad allora il calcolatore resta sulle regole 2026.
+  C.IRPEF_PER_ANNO = { 2026: C.IRPEF_2026 };
+  C.ANNO_FISCALE = 2026;
+  C.irpefLorda = function (r, anno) {
+    var tab = C.IRPEF_PER_ANNO[anno || C.ANNO_FISCALE] || C.IRPEF_2026;
     var tax = 0, prev = 0;
-    for (var i = 0; i < C.IRPEF_2026.length; i++) {
-      var lim = C.IRPEF_2026[i][0], rate = C.IRPEF_2026[i][1];
+    for (var i = 0; i < tab.length; i++) {
+      var lim = tab[i][0], rate = tab[i][1];
       if (r > prev) tax += (Math.min(r, lim) - prev) * rate;
       prev = lim;
     }
@@ -329,6 +334,8 @@
   C.deomocodia = function (cf) {
     var a = cf.split('');
     OMO_POS.forEach(function (p) { var k = OMOCODIA.indexOf(a[p]); if (k >= 0) a[p] = String(k); });
+    // il carattere di controllo va ricalcolato sul codice base (D.M. 23/12/1976)
+    if (a.length === 16) { var s15 = a.slice(0, 15).join(''); return s15 + C.cfCheck(s15); }
     return a.join('');
   };
   C.validaCF = function (cf) {

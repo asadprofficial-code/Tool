@@ -4,12 +4,12 @@ scorporo-iva: scorporo iva (27.1K/27). calcolo-fattura-avvocato: calcolo fattura
 All numbers come from calc-core.js (C.scorporoIva, C.fatturaAvvocato, C.fatturaAvvocatoInversa)."""
 
 SOURCES4 = {
-    "scorporo-iva": ["D.P.R. 26 ottobre 1972, n. 633, art. 16 e tabelle allegate (aliquote IVA)"],
+    "scorporo-iva": ["Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10, art. 34 e Tabella A (aliquote IVA dal 1° gennaio 2027; prima art. 16 D.P.R. 633/1972)"],
     "calcolo-fattura-avvocato": [
         "D.M. 10 marzo 2014, n. 55, art. 2 (rimborso forfettario spese generali), come modificato dal D.M. 13 agosto 2022, n. 147",
         "Legge 20 settembre 1980, n. 576, art. 11 (contributo integrativo Cassa Forense)",
         "D.P.R. 29 settembre 1973, n. 600, art. 25 (ritenuta d'acconto 20%)",
-        "D.P.R. 26 ottobre 1972, n. 633, art. 15 (spese anticipate esenti) e art. 16 (aliquota 22%)",
+        "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 (spese anticipate escluse dalla base imponibile e aliquota 22%, art. 34; prima artt. 15 e 16 D.P.R. 633/1972)",
         "Legge 23 dicembre 2014, n. 190, art. 1, commi 54 a 89 (regime forfettario)",
         "D.P.R. 26 ottobre 1972, n. 642, tariffa art. 13 (marca da bollo 2 euro oltre 77,47 euro)",
         "D.L. 12 luglio 2018, n. 87, art. 12 (split payment e compensi soggetti a ritenuta)",
@@ -62,7 +62,7 @@ def add_pages(page, num_input, select, radios, checkbox):
               "<li>Per confrontare offerte di fornitori che indicano prezzi con e senza IVA.</li></ul>"
               "<p>Per aggiungere l'IVA a un imponibile usa invece il <a href=\"../calcolo-iva/\">calcolo IVA</a>. Se emetti fatture come avvocato, il <a href=\"../calcolo-fattura-avvocato/\">calcolo della fattura avvocato</a> fa anche lo scorporo con cassa e ritenuta.</p>"),
              ("Quale aliquota IVA usare per lo scorporo?",
-              "<p>In Italia l'aliquota ordinaria è il 22% (art. 16 del D.P.R. 633/1972). Le aliquote ridotte del 10%, 5% e 4% valgono solo per i beni e servizi elencati nelle tabelle allegate al decreto, come alcuni alimenti, prestazioni sanitarie o lavori edilizi. Lo scorporo va fatto con la stessa aliquota usata per il prezzo: in caso di dubbio controlla la fattura o chiedi al commercialista.</p>"),
+              "<p>In Italia l'aliquota ordinaria è il 22% (art. 34 del Testo unico IVA, D.Lgs. 10/2026, che dal 2027 ha preso il posto dell'art. 16 del D.P.R. 633/1972). Le aliquote ridotte del 10%, 5% e 4% valgono solo per i beni e servizi elencati nelle tabelle allegate al decreto, come alcuni alimenti, prestazioni sanitarie o lavori edilizi. Lo scorporo va fatto con la stessa aliquota usata per il prezzo: in caso di dubbio controlla la fattura o chiedi al commercialista.</p>"),
          ],
          faqs=[
              ("Come si scorpora l'IVA al 22%?", "Per scorporare l'IVA al 22% si divide il prezzo IVA inclusa per 1,22: il risultato è l'imponibile e la differenza con il totale è l'IVA."),
@@ -122,7 +122,7 @@ def add_pages(page, num_input, select, radios, checkbox):
               "<tr><td>Totale 1.000 €</td><td>Ordinario</td><td>685,34 €</td></tr>"
               "<tr><td>Totale 1.000 €</td><td>Forfettario con bollo</td><td>834,45 €</td></tr></tbody></table>"),
              ("Come si inseriscono le spese anticipate per il cliente?",
-              "<p>Le somme pagate in nome e per conto del cliente, come il contributo unificato, le marche da bollo o i diritti di notifica, sono spese esenti ai sensi dell'art. 15 del D.P.R. 633/1972. Si aggiungono al totale senza CPA, senza IVA e senza ritenuta, purché siano documentate.</p>"
+              "<p>Le somme pagate in nome e per conto del cliente, come il contributo unificato, le marche da bollo o i diritti di notifica, sono escluse dalla base imponibile IVA (già art. 15 del D.P.R. 633/1972, ora nel Testo unico IVA). Si aggiungono al totale senza CPA, senza IVA e senza ritenuta, purché siano documentate.</p>"
               "<p>Per calcolare il contributo unificato di una causa puoi usare il <a href=\"../calcolo-contributo-unificato/\">calcolo del contributo unificato</a>. Se il compenso va ancora determinato, il <a href=\"../calcolo-parcella-avvocato/\">calcolo della parcella avvocato</a> applica i parametri forensi.</p>"),
              ("Altri esempi di fattura avvocato",
               "<table><thead><tr><th>Caso</th><th>Totale fattura</th><th>Netto a pagare</th></tr></thead><tbody>"
@@ -131,7 +131,7 @@ def add_pages(page, num_input, select, radios, checkbox):
               "<tr><td>Compenso 1.500 €, ordinario, con ritenuta e 98 € di spese esenti</td><td>2.286,68 €</td><td>1.941,68 €</td></tr>"
               "<tr><td>Compenso 800 €, forfettario</td><td>958,80 €</td><td>958,80 €</td></tr></tbody></table>"),
              ("Lo split payment si applica alla fattura dell'avvocato?",
-              "<p>Per le fatture verso la pubblica amministrazione l'IVA viene di regola versata direttamente dall'ente (split payment, art. 17-ter del D.P.R. 633/1972). Dal 2018, però, lo split payment non si applica ai compensi dei professionisti soggetti a ritenuta d'acconto (art. 12 del D.L. 87/2018). In caso di dubbio su un incarico pubblico conviene verificare con il commercialista.</p>"),
+              "<p>Per le fatture verso la pubblica amministrazione l'IVA viene di regola versata direttamente dall'ente (split payment, già art. 17-ter del D.P.R. 633/1972, ora nel Testo unico IVA, autorizzato dall'UE fino al 30 giugno 2029). Dal 2018, però, lo split payment non si applica ai compensi dei professionisti soggetti a ritenuta d'acconto (art. 12 del D.L. 87/2018). In caso di dubbio su un incarico pubblico conviene verificare con il commercialista.</p>"),
          ],
          faqs=[
              ("Come si calcola la fattura di un avvocato?", "Si parte dal compenso, si aggiungono le spese generali del 15%, la CPA del 4% su compenso e spese e l'IVA del 22% su tutto. Se il cliente è un sostituto d'imposta si sottrae la ritenuta del 20% su compenso e spese generali."),
