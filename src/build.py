@@ -281,12 +281,12 @@ def build_home():
 <table><thead><tr><th>Tasto</th><th>Funzione</th><th>Esempio</th><th>Da tastiera</th></tr></thead><tbody>
 <tr><td>+ − × ÷</td><td>Quattro operazioni</td><td>12 × 3 = 36</td><td>+ - * /</td></tr>
 <tr><td>%</td><td>Percentuale</td><td>80 − 25% = 60</td><td>%</td></tr>
-<tr><td>x²</td><td>Quadrato</td><td>9² = 81</td><td>—</td></tr>
+<tr><td>x²</td><td>Quadrato</td><td>9² = 81</td><td>nessuna</td></tr>
 <tr><td>xʸ</td><td>Potenza</td><td>2^10 = 1024</td><td>^</td></tr>
-<tr><td>√</td><td>Radice quadrata</td><td>√144 = 12</td><td>—</td></tr>
+<tr><td>√</td><td>Radice quadrata</td><td>√144 = 12</td><td>nessuna</td></tr>
 <tr><td>( )</td><td>Parentesi</td><td>(5 + 3) × 2 = 16</td><td>( )</td></tr>
-<tr><td>⌫ / C</td><td>Cancella l'ultimo carattere / tutto</td><td>—</td><td>Backspace / Esc</td></tr>
-<tr><td>=</td><td>Risultato</td><td>—</td><td>Invio</td></tr></tbody></table>
+<tr><td>⌫ / C</td><td>Cancella l'ultimo carattere / tutto</td><td>nessuno</td><td>Backspace / Esc</td></tr>
+<tr><td>=</td><td>Risultato</td><td>nessuno</td><td>Invio</td></tr></tbody></table>
 <h2>In che ordine vengono eseguite le operazioni?</h2>
 <p>La calcolatrice online segue l'ordine delle operazioni insegnato a scuola: prima le parentesi, poi potenze e radici, poi moltiplicazioni e divisioni, infine addizioni e sottrazioni. Per questo 2 + 3 × 4 dà 14 e non 20: se vuoi sommare prima, scrivi (2 + 3) × 4.</p>
 <p>Molte calcolatrici tascabili economiche eseguono invece le operazioni nell'ordine in cui vengono digitate, e lo stesso calcolo darebbe 20. Se un risultato ti sembra strano rispetto a quello di un'altra calcolatrice, controlla l'ordine e aggiungi le parentesi. La divisione per zero e la radice di un numero negativo vengono segnalate con un messaggio invece di un risultato.</p>
@@ -355,9 +355,9 @@ def legal_pages():
 <h2>Statistiche e pubblicità</h2>
 <p>Solo con il consenso dell'utente il sito usa Google Analytics 4 (Google Ireland Ltd.) per statistiche aggregate di utilizzo e Google AdSense per mostrare annunci personalizzati. Senza consenso vengono mostrati solo annunci non personalizzati. Google può trasferire dati negli Stati Uniti sulla base del Data Privacy Framework UE-USA e delle clausole contrattuali standard. I dettagli sono nella <a href="../cookie-policy/">cookie policy</a>.</p>
 <h2>Diritti dell'interessato</h2>
-<p>Puoi chiedere in ogni momento accesso, rettifica, cancellazione, limitazione, portabilità dei dati e opporti al trattamento (artt. 15–22 GDPR), scrivendo a {CONTACT_EMAIL}. Puoi revocare il consenso ai cookie con il pulsante «Preferenze cookie» a fondo pagina. Hai inoltre diritto di proporre reclamo al Garante per la protezione dei dati personali.</p>"""))
+<p>Puoi chiedere in ogni momento accesso, rettifica, cancellazione, limitazione, portabilità dei dati e opporti al trattamento (artt. da 15 a 22 GDPR), scrivendo a {CONTACT_EMAIL}. Puoi revocare il consenso ai cookie con il pulsante «Preferenze cookie» a fondo pagina. Hai inoltre diritto di proporre reclamo al Garante per la protezione dei dati personali.</p>"""))
 
-    out.append(simple("cookie-policy/", f"Cookie policy | {SITE_NAME}", f"Quali cookie usa {SITE_NAME}, a cosa servono e come gestire il consenso.", "Cookie policy", """
+    out.append(simple("cookie-policy/", f"Cookie policy | {SITE_NAME}", f"Quali cookie usa {SITE_NAME}, a cosa servono, quanto durano e come dare, negare o revocare il consenso in qualsiasi momento.", "Cookie policy", """
 <p>Questa pagina spiega quali cookie e tecnologie simili usa il sito, secondo le Linee guida del Garante privacy del 10 giugno 2021.</p>
 <h2>Cookie tecnici (sempre attivi)</h2>
 <table><thead><tr><th>Nome</th><th>Durata</th><th>Scopo</th></tr></thead><tbody><tr><td>cc_consent (memoria locale del browser)</td><td>Fino a revoca, rinnovo dopo 12 mesi</td><td>Ricorda le scelte sul consenso</td></tr></tbody></table>
@@ -371,7 +371,7 @@ def legal_pages():
 <p><button type="button" class="btn" data-open-cookies>Apri le preferenze cookie</button></p>
 <p>Puoi anche cancellare i cookie dalle impostazioni del browser. Per maggiori informazioni sui cookie di Google consulta la pagina «Come Google utilizza i cookie» nella sezione privacy di Google.</p>"""))
 
-    out.append(simple("termini-e-condizioni/", f"Termini e condizioni | {SITE_NAME}", f"Condizioni d'uso del sito {SITE_NAME} e dei suoi calcolatori online gratuiti.", "Termini e condizioni", f"""
+    out.append(simple("termini-e-condizioni/", f"Termini e condizioni | {SITE_NAME}", f"Condizioni d'uso del sito {SITE_NAME} e dei suoi calcolatori online gratuiti: limiti di responsabilità, uso dei risultati e proprietà dei contenuti.", "Termini e condizioni", f"""
 <p>L'uso di {SITE_NAME} implica l'accettazione di queste condizioni.</p>
 <h2>Servizio</h2>
 <p>Il sito offre calcolatori online gratuiti a scopo informativo. Il titolare può modificare, sospendere o interrompere uno strumento in qualsiasi momento.</p>

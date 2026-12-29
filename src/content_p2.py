@@ -134,7 +134,7 @@ UPDATES2["calcolo-tfr"] = dict(
         ("Esempio: TFR con 30.000 euro di retribuzione",
          "<p>Con una retribuzione annua di 30.000 € la quota di TFR è 30.000 ÷ 13,5 = 2.222,22 €, meno 150 € di contributo: restano 2.072,22 € l'anno, poco meno di una mensilità lorda. Con una rivalutazione media del 2,5% il TFR lordo accumulato è:</p>"
          "<table><thead><tr><th>Anni di servizio</th><th>Quote accantonate</th><th>Rivalutazione</th><th>TFR lordo</th></tr></thead><tbody>"
-         "<tr><td>1</td><td>2.072,22 €</td><td>—</td><td>2.072,22 €</td></tr>"
+         "<tr><td>1</td><td>2.072,22 €</td><td>0,00 €</td><td>2.072,22 €</td></tr>"
          "<tr><td>5</td><td>10.361,11 €</td><td>531,17 €</td><td>10.892,28 €</td></tr>"
          "<tr><td>10</td><td>20.722,22 €</td><td>2.493,67 €</td><td>23.215,90 €</td></tr></tbody></table>"
          "<p>Nella realtà la retribuzione cambia negli anni e il tasso di rivalutazione dipende dall'inflazione di ciascun anno: usa il risultato come stima.</p>"),
@@ -361,7 +361,7 @@ UPDATES2["calcolo-contributo-unificato"] = dict(
 # =====================================================================================
 UPDATES2["calcolo-sconto"] = dict(
     title="Calcolo Sconto Percentuale Online: prezzo scontato",
-    desc="Calcola il prezzo scontato e il risparmio da prezzo e percentuale di sconto, anche con sconti successivi. Formule per trovare la percentuale e il prezzo originale.",
+    desc="Calcola il prezzo scontato e il risparmio da prezzo e percentuale, anche con sconti successivi. Con le formule per la percentuale e il prezzo originale.",
     h1="Calcolo dello sconto percentuale",
     lead="Inserisci il prezzo e la percentuale di sconto, e se serve un secondo sconto: scopri subito il prezzo finale e quanto risparmi in euro e in percentuale.",
     sections=[

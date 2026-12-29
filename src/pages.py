@@ -45,7 +45,7 @@ def radios(name, legend, options, checked):
 def checkbox(name, label, checked=False):
     return f'<div class="field check"><label><input type="checkbox" name="{name}"{" checked" if checked else ""}> {label}</label></div>'
 
-ADD_FIELDS = (num_input("addreg", "Addizionale regionale (%)", "1,73", hint="Varia per regione: 1,23%–3,33%. Default 1,73%.", value="1.73") +
+ADD_FIELDS = (num_input("addreg", "Addizionale regionale (%)", "1,73", hint="Varia per regione: da 1,23% a 3,33%. Default 1,73%.", value="1.73") +
               num_input("addcom", "Addizionale comunale (%)", "0,8", hint="Varia per comune: da 0 a 0,9%.", value="0.8"))
 
 PAGES = {}
@@ -259,7 +259,7 @@ page("calcolo-iva", cat="fisco-e-diritto", tool="iva", ymyl=False,
      lead="Scegli se aggiungere l'IVA a un imponibile o scorporarla da un totale, indica l'aliquota e ottieni subito imponibile, imposta e totale.",
      form=(radios("modo", "Cosa vuoi calcolare", [("aggiungi", "Aggiungi IVA all'imponibile"), ("scorporo", "Scorpora IVA dal totale")], "aggiungi") +
            num_input("importo", "Importo (€)", "100") +
-           select("aliquota", "Aliquota IVA", [("22", "22% – ordinaria"), ("10", "10% – ridotta"), ("5", "5% – ridotta"), ("4", "4% – minima")], "22")),
+           select("aliquota", "Aliquota IVA", [("22", "22% ordinaria"), ("10", "10% ridotta"), ("5", "5% ridotta"), ("4", "4% minima")], "22")),
      example={"modo": "scorporo", "importo": "122", "aliquota": "22"},
      example_text="Scorporo di 122 € al 22% → imponibile 100 €, IVA 22 €",
      sections=[
@@ -395,7 +395,7 @@ page("calcolo-sconto", cat="date-e-matematica", tool="sconto", ymyl=False,
      h1="Calcolo dello sconto percentuale",
      kw="calcolatore percentuale di sconto",
      lead="Inserisci il prezzo e la percentuale di sconto: scopri subito il prezzo finale e quanto risparmi.",
-     form=(num_input("prezzo", "Prezzo iniziale (€)", "80") + num_input("sconto", "Sconto (%)", "25") + num_input("sconto2", "Secondo sconto (%) – facoltativo", "", hint="Per sconti successivi, es. 20% + 10%.")),
+     form=(num_input("prezzo", "Prezzo iniziale (€)", "80") + num_input("sconto", "Sconto (%)", "25") + num_input("sconto2", "Secondo sconto (%), facoltativo", "", hint="Per sconti successivi, es. 20% + 10%.")),
      example={"prezzo": "80", "sconto": "25"},
      example_text="80 € scontati del 25% → 60 €",
      sections=[
